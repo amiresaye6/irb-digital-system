@@ -280,7 +280,7 @@ body { background: var(--bg-page); font-family: 'Cairo', sans-serif; margin: 0; 
                 </div>
 
                 <div class="form-actions" style="margin-top:30px; display:flex; justify-content:space-between; align-items:center;">
-                    <a href="dashboard.php" class="btn-cancel">إلغاء والعودة</a>
+                    <a href="../manager/dashboard.php" class="btn-cancel">إلغاء والعودة</a>
                     <button type="submit" class="btn-submit">
                         <i class="fas fa-save"></i> حفظ البيانات وإنشاء الحساب
                     </button>
