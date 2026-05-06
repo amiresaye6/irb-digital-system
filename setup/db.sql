@@ -18,6 +18,7 @@ DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS sample_sizes;
 DROP TABLE IF EXISTS applications;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS keywords;
 DROP TABLE IF EXISTS password_resets;
 
 
