@@ -103,80 +103,101 @@ body {
     font-size: 1.05rem;
 }
 
+/* =========================================
+   UPDATED DOCUMENT STYLES (UNIFIED)
+   ========================================= */
 .docs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
 }
 
-.document-box {
-    background: var(--primary-light);
-    border: 1px dashed var(--accent-base);
+.doc-card {
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.02) 0%, #fff 100%);
+    border: 1.5px solid var(--border-light);
     border-radius: var(--radius-md);
     padding: 16px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
+    transition: all var(--transition-smooth);
 }
 
-.document-box .doc-info {
+.doc-card:hover {
+    border-color: var(--accent-base);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.doc-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-.document-box .doc-info i {
-    font-size: 1.5rem;
-    color: var(--accent-base);
+.doc-icon i {
+    font-size: 1.2rem;
+    color: white;
 }
 
-.document-box .doc-name {
+.doc-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.doc-name {
     font-weight: 700;
     color: var(--text-main);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
 }
 
 .doc-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
-.btn-download,
-.btn-secondary {
-    padding: 8px 14px;
-    border-radius: var(--radius-md);
-    text-decoration: none;
+.doc-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
     font-weight: 700;
-    font-size: 0.85rem;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.btn-download {
-    background: var(--accent-base);
-    color: #fff;
-}
-
-.btn-download:hover {
-    background: var(--accent-dark);
-    transform: translateY(-2px);
-}
-
-.btn-secondary {
-    background: var(--border-light);
+    gap: 4px;
+    transition: all var(--transition-smooth);
+    border: 1.5px solid var(--border-light);
+    background: #fff;
     color: var(--primary-base);
+    font-family: inherit;
+    /* Fixes browser default button font */
 }
 
-.btn-secondary:hover {
-    background: var(--border-dark);
-    transform: translateY(-2px);
+.doc-btn:hover {
+    background: var(--primary-base);
+    color: white;
+    border-color: var(--primary-base);
 }
+
+.no-docs {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+}
+
+.no-docs i {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    opacity: 0.4;
+    display: block;
+}
+
+/* ========================================= */
 
 .form-group {
     margin-bottom: 20px;
@@ -243,7 +264,6 @@ textarea.form-control {
 
 .btn-submit.btn-warning:hover {
     background: #e0a800;
-    /* Darker warning color */
 }
 
 .alert-error {
@@ -253,15 +273,6 @@ textarea.form-control {
     border-radius: var(--radius-md);
     font-weight: 700;
     margin-bottom: 15px;
-}
-
-.alert-empty {
-    color: var(--status-rejected-text);
-    font-weight: 700;
-    text-align: center;
-    padding: 20px;
-    background: var(--status-rejected-bg);
-    border-radius: var(--radius-md);
 }
 
 .error-page {
@@ -293,7 +304,7 @@ textarea.form-control {
         grid-template-columns: 1fr;
     }
 
-    .document-box {
+    .doc-card {
         flex-direction: column;
         align-items: flex-start;
     }
@@ -301,5 +312,6 @@ textarea.form-control {
     .doc-actions {
         width: 100%;
         justify-content: flex-end;
+        margin-top: 10px;
     }
 }

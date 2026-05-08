@@ -51,15 +51,15 @@ $documentsResult = $conn->query($docQuery);
 $documents = $documentsResult ? $documentsResult->fetch_all(MYSQLI_ASSOC) : [];
 
 // Dictionary for translating document names to Arabic
-$docTranslations = [
-    'research' => 'ملف البحث الأساسي',
-    'protocol' => 'بروتوكول البحث (المنهجية)',
-    'conflict_of_interest' => 'إقرار تضارب المصالح',
-    'irb_checklist' => 'قائمة مراجعة IRB',
-    'pi_consent' => 'موافقة الباحث الرئيسي',
-    'patient_consent' => 'موافقة المريض',
-    'photos_biopsies_consent' => 'موافقة الصور والخزعات',
-    'protocol_review_app' => 'طلب مراجعة البروتوكول'
+$docLabels = [
+    'research' => ['ملف البحث', 'fa-file-lines', '#2c3e50'],
+    'protocol' => ['بروتوكول البحث', 'fa-file-medical', '#2c3e50'],
+    'conflict_of_interest' => ['إقرار تعارض المصالح', 'fa-handshake-angle', '#e67e22'],
+    'irb_checklist' => ['قائمة فحص IRB', 'fa-list-check', '#1abc9c'],
+    'pi_consent' => ['موافقة الباحث الرئيسي', 'fa-user-pen', '#3498db'],
+    'patient_consent' => ['نموذج موافقة المرضى', 'fa-clipboard-user', '#9b59b6'],
+    'photos_biopsies_consent' => ['موافقة الصور والعينات', 'fa-camera', '#e74c3c'],
+    'protocol_review_app' => ['نموذج مراجعة البروتوكول', 'fa-file-shield', '#16a085'],
 ];
 
 $error = null;
@@ -196,38 +196,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
-                <h4 class="section-title"><i class="fa-solid fa-folder-open"></i> المرفقات العلمية</h4>
+                <h4 class="section-title"><i class="fa-solid fa-folder-open"></i> المرفقات العلمية
+                    (<?= count($documents) ?>)</h4>
 
                 <?php if (empty($documents)): ?>
-                    <div class="alert-empty">لا توجد مستندات مرفوعة لهذا البحث.</div>
+                    <div class="no-docs"><i class="fa-solid fa-file-circle-xmark"></i>
+                        <p>لا توجد مستندات مرفوعة لهذا البحث.</p>
+                    </div>
                 <?php else: ?>
                     <div class="docs-grid">
                         <?php foreach ($documents as $doc):
-                            $label = $docTranslations[$doc['document_type']] ?? $doc['document_type'];
+                            $type = $doc['document_type'];
+                            $label = $docLabels[$type] ?? [$type, 'fa-file', '#7f8c8d'];
                             $filePath = '/irb-digital-system/' . htmlspecialchars($doc['file_path']);
                             $physicalPath = __DIR__ . '/../../' . $doc['file_path'];
                             ?>
-                            <div class="document-box">
-                                <div class="doc-info">
-                                    <i class="fa-solid fa-file-pdf"></i>
-                                    <span class="doc-name"><?= htmlspecialchars($label) ?></span>
+                            <div class="doc-card">
+                                <div class="doc-icon" style="background:<?= $label[2] ?>">
+                                    <i class="fa-solid <?= $label[1] ?>"></i>
                                 </div>
 
-                                <?php if (file_exists($physicalPath)): ?>
-                                    <div class="doc-actions">
-                                        <a href="<?= $filePath ?>" target="_blank" class="btn-download"
-                                            title="استعراض في تبويب جديد">
-                                            <i class="fa-solid fa-eye"></i>
-                                        </a>
-                                        <a href="<?= $filePath ?>" download class="btn-secondary" title="تحميل الملف لجهازك">
-                                            <i class="fa-solid fa-download"></i>
-                                        </a>
-                                    </div>
-                                <?php else: ?>
-                                    <span class="alert-error" style="margin:0; padding:5px 10px; font-size:0.85rem;">
-                                        الملف غير متوفر حالياً
-                                    </span>
-                                <?php endif; ?>
+                                <div class="doc-info">
+                                    <div class="doc-name"><?= htmlspecialchars($label[0]) ?></div>
+
+                                    <?php if (file_exists($physicalPath)): ?>
+                                        <div class="doc-actions">
+                                            <a href="<?= $filePath ?>" target="_blank" class="doc-btn"
+                                                title="استعراض في تبويب جديد">
+                                                <i class="fa-solid fa-eye"></i> عرض
+                                            </a>
+                                            <a href="<?= $filePath ?>" download class="doc-btn" title="تحميل الملف لجهازك">
+                                                <i class="fa-solid fa-download"></i> تحميل
+                                            </a>
+                                        </div>
+                                    <?php else: ?>
+                                        <span class="alert-error"
+                                            style="margin:0; padding:4px 8px; font-size:0.8rem; display:inline-block;">
+                                            الملف غير متوفر حالياً
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     </div>
