@@ -1,16 +1,15 @@
 <?php
+// Require the main initialization file
 require_once __DIR__ . '/../../init.php';
-require_once __DIR__ . "/../../classes/Auth.php";
-Auth::checkRole('student'); 
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Secure the page
+Auth::checkRole(['student']);
+
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['form_source']) && $_POST['form_source'] === 'apply_research_form') {
-//if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
     $errors = [];
 
-    // Validation
+    // --- Validation Logic ---
     if (empty($_POST['title'])) {
         array_push($errors, "عنوان البحث فارغ");
     } elseif (mb_strlen($_POST['title']) < 3) {
@@ -34,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['form_source']) && $_PO
     $keywords_array = [];
     if (empty($_POST['keywords'])) {
         array_push($errors, "حقل الكلمات المفتاحية فارغ");
-    }else{
+    } else {
         $keywords_array = array_values(
             array_filter(
                 array_map('trim', explode(',', $_POST['keywords']))
@@ -45,22 +44,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['form_source']) && $_PO
         }
     }
 
+    // --- File Validation ---
     $allowed_types = [
         'application/pdf',
         'application/msword',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ];
-    $max_size = 4 * 1024 * 1024; 
+    $max_size = 4 * 1024 * 1024; // 4MB
 
     $file_fields = [
-        //'research'               => 'ملف البحث',
-        'protocol'               => 'نموذج البروتوكول',
-        'conflict_of_interest'   => 'إقرار تضارب المصالح',
-        'irb_checklist'          => 'قائمة مراجعة IRB',
-        'pi_consent'             => 'موافقة الباحث الرئيسي',
-        'patient_consent'        => 'موافقة المريض',
-        'photos_biopsies_consent'=> 'موافقة الصور والخزعات',
-        'protocol_review_app'    => 'طلب مراجعة البروتوكول',
+        'protocol' => 'نموذج البروتوكول',
+        'conflict_of_interest' => 'إقرار تضارب المصالح',
+        'irb_checklist' => 'قائمة مراجعة IRB',
+        'pi_consent' => 'موافقة الباحث الرئيسي',
+        'patient_consent' => 'موافقة المريض',
+        'photos_biopsies_consent' => 'موافقة الصور والخزعات',
+        'protocol_review_app' => 'طلب مراجعة البروتوكول',
     ];
 
     foreach ($file_fields as $field_name => $field_label) {
@@ -69,217 +68,168 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['form_source']) && $_PO
         } elseif (!in_array($_FILES[$field_name]["type"], $allowed_types)) {
             array_push($errors, "$field_label: يُسمح فقط بملفات PDF أو Word");
         } elseif ($_FILES[$field_name]["size"] > $max_size) {
-            array_push($errors, "$field_label: حجم الملف يجب أن يكون أقل من 10 ميجابايت");
+            array_push($errors, "$field_label: حجم الملف يجب أن يكون أقل من 4 ميجابايت");
         }
     }
 
-    //  Failed Validation 
+    // --- Failed Validation Redirect ---
     if (count($errors) > 0) {
         $_SESSION['form_errors'] = $errors;
-        $_SESSION['form_data']   = [
-            'title'                  => $_POST['title']                  ?? '',
+        $_SESSION['form_data'] = [
+            'title' => $_POST['title'] ?? '',
             'principal_investigator' => $_POST['principal_investigator'] ?? '',
-            'co_investigators'       => $_POST['co_investigators']       ?? '',
+            'co_investigators' => $_POST['co_investigators'] ?? '',
+            'keywords' => $_POST['keywords'] ?? '',
         ];
         header("Location: apply.php");
         exit;
     }
 
-    // Success data 
-    $title                  = $_POST['title'];
+    // --- Success Data Processing ---
+    $title = $_POST['title'];
     $principal_investigator = $_POST['principal_investigator'];
-    
+
     $co_investigators_array = array_values(
         array_filter(
             array_map('trim', explode(',', $_POST['co_investigators']))
         )
     );
+    $co_investigators_json = json_encode($co_investigators_array, JSON_UNESCAPED_UNICODE);
 
-$co_investigators_json = json_encode($co_investigators_array, JSON_UNESCAPED_UNICODE);
-
-    $student_id = $_SESSION['user_id'] ;
+    $student_id = Auth::user()['id'];
     $database = new Database();
-    $sql  = "INSERT INTO applications (title, principal_investigator, co_investigators, student_id) VALUES (?, ?, ?, ?)";
-    $stmt = $database->conn->prepare($sql);
+    $conn = $database->getconn();
+
+    // 1. Insert Application
+    $sql = "INSERT INTO applications (title, principal_investigator, co_investigators, student_id) VALUES (?, ?, ?, ?)";
+    $stmt = $conn->prepare($sql);
     $stmt->bind_param("sssi", $title, $principal_investigator, $co_investigators_json, $student_id);
     $stmt->execute();
     $stmt->close();
 
-    $last_id       = $database->conn->insert_id;
-    $year          = date("Y");
+    $last_id = $conn->insert_id;
+    $year = date("Y");
     $serial_number = "IRB-$year-" . str_pad($last_id, 5, "0", STR_PAD_LEFT);
 
-    $updateSql  = "UPDATE applications SET serial_number = ? WHERE id = ?";
-    $updateStmt = $database->conn->prepare($updateSql);
+    // 2. Update Serial Number
+    $updateSql = "UPDATE applications SET serial_number = ? WHERE id = ?";
+    $updateStmt = $conn->prepare($updateSql);
     $updateStmt->bind_param("si", $serial_number, $last_id);
     $updateStmt->execute();
     $updateStmt->close();
 
+    // 3. Insert Keywords
     foreach ($keywords_array as $keyword) {
-        $sql  = "INSERT INTO Keywords (application_id,serial_number, keyword) VALUES (?, ?, ?)";
-        $stmt = $database->conn->prepare($sql);
-        $stmt->bind_param("iss", $last_id, $serial_number, $keyword);
-        $stmt->execute();
-        $stmt->close();
+        $sqlKw = "INSERT INTO Keywords (application_id, serial_number, keyword) VALUES (?, ?, ?)";
+        $stmtKw = $conn->prepare($sqlKw);
+        $stmtKw->bind_param("iss", $last_id, $serial_number, $keyword);
+        $stmtKw->execute();
+        $stmtKw->close();
     }
 
-
-
-    //Success insert files
-    //$research_dir  = __DIR__ . "/../../uploads/researches/";
+    // 4. File Uploading
     $documents_dir = __DIR__ . "/../../uploads/documents/$last_id/";
-    $research_dir_db = "uploads/researches/";
     $documents_dir_db = "uploads/documents/$last_id/";
 
-    //if (!is_dir($research_dir)) mkdir($research_dir, 0755, true);
-    if (!is_dir($documents_dir)) mkdir($documents_dir, 0755, true);
+    if (!is_dir($documents_dir)) {
+        mkdir($documents_dir, 0755, true);
+    }
 
-    $docSql  = "INSERT INTO documents (application_id, document_type, file_path) VALUES (?, ?, ?)";
-    $docStmt = $database->conn->prepare($docSql);
+    $docSql = "INSERT INTO documents (application_id, document_type, file_path) VALUES (?, ?, ?)";
+    $docStmt = $conn->prepare($docSql);
 
     foreach ($file_fields as $field_name => $field_label) {
         $file_name = basename($_FILES[$field_name]["name"]);
+        $abs_destination = $documents_dir . $last_id . "_" . $field_name . "_" . $file_name;
+        $db_path = $documents_dir_db . $last_id . "_" . $field_name . "_" . $file_name;
 
-        if ($field_name === 'research') {
-            $abs_destination = $research_dir    . $last_id . "_" . $field_name . "_" . $file_name;
-            $db_path         = $research_dir_db . $last_id . "_" . $field_name . "_" . $file_name;
-        } else {
-            $abs_destination = $documents_dir    . $last_id . "_" . $field_name . "_" . $file_name;
-            $db_path         = $documents_dir_db . $last_id . "_" . $field_name . "_" . $file_name;
+        if (move_uploaded_file($_FILES[$field_name]["tmp_name"], $abs_destination)) {
+            $docStmt->bind_param("iss", $last_id, $field_name, $db_path);
+            $docStmt->execute();
         }
+    }
+    $docStmt->close();
 
-        move_uploaded_file($_FILES[$field_name]["tmp_name"], $abs_destination); 
-        $docStmt->bind_param("iss", $last_id, $field_name, $db_path);
-        $docStmt->execute();
-    };
-
-
-
-
+    // 5. Insert Log
     $logs = [
         "application_id" => $last_id,
         "user_id" => $student_id,
         "action" => "تم تقديم البحث بنجاح ورفع المستندات",
         "type" => "submission"
     ];
-    $database->insert("logs",$logs);
+    $database->insert("logs", $logs);
 
-    $docStmt->close();
-        $_SESSION['form_errors'] = [];
-        $_SESSION['form_data']   = [];
+    // Clear Sessions
+    $_SESSION['form_errors'] = [];
+    $_SESSION['form_data'] = [];
 
-    
-    require_once __DIR__ . '/../../includes/sidebar.php';
+    // --- Render Success View ---
+    ?>
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
 
-?>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <title>تم تقديم الطلب بنجاح</title>
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css" />
-    <style>
-        body {
-            background-color: var(--bg-page);
-            font-family: 'Cairo', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>تم تقديم الطلب بنجاح | النظام الرقمي</title>
 
-        .success-card {
-            background: var(--bg-surface);
-            padding: 40px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            text-align: center;
-            max-width: 500px;
-            width: 90%;
-            border-top: 8px solid var(--success-base);
-            animation: fadeIn 0.5s ease-out;
-        }
+        <!-- Fonts and Icons -->
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-        .icon-box {
-            width: 80px;
-            height: 80px;
-            background: var(--success-light);
-            color: var(--success-base);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 40px;
-            margin: 0 auto 20px;
-        }
+        <!-- Core Stylesheets -->
+        <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
+        <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
 
-        h1 {
-            color: var(--primary-base);
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-        }
+        <!-- Page Specific Stylesheet -->
+        <link rel="stylesheet" href="/irb-digital-system/assets/css/student/apply_success.css">
+    </head>
 
-        .serial-badge {
-            display: inline-block;
-            background: var(--primary-light);
-            color: var(--primary-base);
-            padding: 10px 20px;
-            border-radius: var(--radius-sm);
-            font-weight: 800;
-            font-size: 1.2rem;
-            border: 1px dashed var(--primary-base);
-            margin: 15px 0;
-        }
+    <body>
 
-        p {
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
+        <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
-        .btn-back {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 12px 30px;
-            background-color: var(--accent-base);
-            color: white;
-            text-decoration: none;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            transition: var(--transition-smooth);
-        }
+        <div class="content">
+            <div class="success-wrapper">
+                <div class="success-card">
 
-        .btn-back:hover {
-            background-color: var(--accent-dark);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
+                    <div class="icon-box">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
-</head>
-<body>
+                    <h1 class="success-title">تم استلام طلبك بنجاح!</h1>
+                    <p class="success-message">لقد تم تسجيل طلب البحث الخاص بك في النظام وإرفاق كافة الوثائق بنجاح. يرجى
+                        الاحتفاظ برقم المرجع الموضح أدناه للمتابعة الدورية لحالة طلبك.</p>
 
-<div class="success-card">
-    <div class="icon-box">✓</div>
-    <h1>تم استلام طلبك بنجاح!</h1>
-    <p>لقد تم تسجيل طلب البحث الخاص بك في النظام. يرجى الاحتفاظ برقم المرجع الموضح أدناه للمتابعة:</p>
-    
-    <div class="serial-badge">
-        <?= $serial_number ?>
-    </div>
+                    <div class="serial-badge">
+                        <i class="fa-solid fa-hashtag"></i> <?= htmlspecialchars($serial_number) ?>
+                    </div>
 
-    <p>سيتم مراجعة الملفات المرفقة من قبل لجنة الأخلاقيات (IRB) وإشعارك بالنتيجة قريباً.</p>
-    
-    <a href="apply.php" class="btn-back">تقديم طلب آخر</a>
-</div>
+                    <div class="info-alert">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>سيتم مراجعة الملفات المرفقة من قبل لجنة الأخلاقيات (IRB) وإشعارك بالنتيجة قريباً.</span>
+                    </div>
 
-</body>
-</html>
+                    <div class="action-buttons">
+                        <a href="dashboard.php" class="btn-secondary">
+                            <i class="fa-solid fa-gauge-high"></i> لوحة التحكم
+                        </a>
+                        <a href="apply.php" class="btn-primary">
+                            <i class="fa-solid fa-file-circle-plus"></i> تقديم طلب آخر
+                        </a>
+                    </div>
 
-<?php
-} 
+                </div>
+            </div>
+        </div>
+
+    </body>
+
+    </html>
+    <?php
+} else {
+    // If accessed directly without POST, redirect to apply
+    header("Location: apply.php");
+    exit;
+}
 ?>

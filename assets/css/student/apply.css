@@ -1,0 +1,539 @@
+/* =========================================
+   Layout & Container Defaults
+   ========================================= */
+body {
+    background: var(--bg-page);
+    font-family: 'Cairo', sans-serif;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.content {
+    margin-right: 260px;
+    /* Sidebar width */
+    min-height: 100vh;
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.content>* {
+    width: 100%;
+    max-width: 1000px;
+}
+
+/* =========================================
+   Page Header
+   ========================================= */
+.page-header {
+    text-align: right;
+    margin-bottom: 25px;
+}
+
+.page-title {
+    color: var(--primary-base);
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-title i {
+    color: var(--accent-base);
+}
+
+.page-subtitle {
+    color: var(--text-muted);
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+/* =========================================
+   Alerts
+   ========================================= */
+.irb-alert {
+    padding: 15px 20px;
+    border-radius: var(--radius-md);
+    margin-bottom: 25px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.alert-danger {
+    background: var(--alert-light);
+    color: var(--alert-base);
+    border: 1px solid #f5c6c2;
+    align-items: flex-start;
+}
+
+.irb-alert i {
+    font-size: 1.2rem;
+}
+
+.error-list {
+    margin: 0;
+    padding-right: 20px;
+    list-style-type: disc;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* =========================================
+   Form Card & Stepper
+   ========================================= */
+.form-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-light);
+    border-top: 5px solid var(--accent-base);
+    padding: 40px;
+    margin-bottom: 50px;
+}
+
+.form-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px dashed var(--border-light);
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    transition: all var(--transition-smooth);
+}
+
+.step-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--bg-page);
+    border: 2px solid var(--border-light);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    transition: all var(--transition-smooth);
+}
+
+.step-text {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.step.active .step-icon {
+    background: var(--accent-base);
+    color: white;
+    border-color: var(--accent-base);
+    box-shadow: 0 0 0 5px var(--accent-light);
+}
+
+.step.active .step-text {
+    color: var(--primary-base);
+}
+
+.step.completed .step-icon {
+    background: var(--primary-base);
+    color: white;
+    border-color: var(--primary-base);
+}
+
+.step.completed .step-text {
+    color: var(--primary-base);
+}
+
+.step-line {
+    height: 3px;
+    background: var(--border-light);
+    flex-grow: 1;
+    max-width: 150px;
+    margin: 0 20px;
+    margin-top: -25px;
+    /* Aligns with circles */
+}
+
+/* =========================================
+   Form Inputs & Dynamic Rows
+   ========================================= */
+.form-step {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.form-step.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-section-header {
+    margin-bottom: 25px;
+}
+
+.form-section-header h3 {
+    color: var(--primary-base);
+    font-weight: 800;
+    margin: 0 0 5px 0;
+    font-size: 1.3rem;
+}
+
+.form-section-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 800;
+    color: var(--primary-base);
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.required {
+    color: var(--alert-base);
+    margin-right: 3px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background: #fdfdfd;
+    transition: all var(--transition-smooth);
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent-base);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.15);
+}
+
+.dynamic-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.dynamic-row {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.btn-icon {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+    flex-shrink: 0;
+}
+
+.btn-add {
+    background: var(--primary-light);
+    color: var(--primary-base);
+}
+
+.btn-add:hover {
+    background: var(--primary-base);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-remove {
+    background: #fadbd8;
+    color: #c0392b;
+}
+
+.btn-remove:hover {
+    background: #e74c3c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.icon-placeholder {
+    width: 48px;
+    flex-shrink: 0;
+}
+
+/* Keeps grid aligned */
+
+/* Select dropdown styling */
+select.form-control {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232c3e50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 15px center;
+    background-size: 16px;
+}
+
+/* =========================================
+   Modern File Upload Zones
+   ========================================= */
+.uploads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.upload-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 2px dashed var(--border-dark);
+    border-radius: var(--radius-lg);
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-zone:hover {
+    border-color: var(--accent-base);
+    background: #f0fdfa;
+}
+
+.upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.upload-content .icon-main {
+    font-size: 2.5rem;
+    color: var(--border-dark);
+    transition: color 0.3s;
+    margin-bottom: 5px;
+}
+
+.upload-zone:hover .icon-main {
+    color: var(--accent-base);
+}
+
+.upload-title {
+    font-weight: 800;
+    color: var(--primary-base);
+    font-size: 1.05rem;
+}
+
+.upload-desc {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Status Classes injected via JS */
+.upload-zone.success-state {
+    border-style: solid;
+    border-color: var(--success-base);
+    background: var(--success-light);
+}
+
+.upload-zone.success-state .icon-main {
+    color: var(--success-base);
+}
+
+.upload-zone.error-state {
+    border-style: solid;
+    border-color: var(--alert-base);
+    background: var(--alert-light);
+}
+
+.upload-zone.error-state .icon-main {
+    color: var(--alert-base);
+}
+
+.upload-status {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.upload-status.active {
+    display: flex;
+}
+
+.success-state .upload-status {
+    color: var(--success-base);
+}
+
+.error-state .upload-status {
+    color: var(--alert-base);
+}
+
+/* =========================================
+   Actions & Validation
+   ========================================= */
+.step-actions {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+}
+
+.split-actions {
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 15px 40px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: inherit;
+}
+
+.btn-primary {
+    background: var(--accent-base);
+    color: white;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(26, 188, 156, 0.25);
+}
+
+.btn-primary:hover {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(26, 188, 156, 0.35);
+}
+
+.btn-secondary {
+    background: var(--bg-page);
+    color: var(--primary-base);
+    border: 2px solid var(--border-light);
+    width: 100%;
+}
+
+.btn-secondary:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-base);
+    transform: translateY(-2px);
+}
+
+.step-error-msg {
+    margin-top: 20px;
+    background: var(--alert-light);
+    color: var(--alert-base);
+    padding: 15px;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #f5c6c2;
+}
+
+.step-error-msg.active {
+    display: flex;
+}
+
+/* =========================================
+   Responsive Fixes
+   ========================================= */
+@media (max-width: 992px) {
+    .content {
+        margin-right: 0;
+        padding: 20px;
+    }
+
+    .form-card {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dynamic-row {
+        flex-wrap: wrap;
+    }
+
+    .form-control {
+        width: 100%;
+        max-width: none !important;
+    }
+
+    .btn-icon {
+        width: 100%;
+    }
+
+    .icon-placeholder {
+        display: none;
+    }
+
+    .split-actions {
+        flex-direction: column-reverse;
+    }
+
+    .step-text {
+        display: none;
+    }
+
+    /* Hide stepper text on phones to save space */
+    .step-line {
+        max-width: 50px;
+        margin: 0 10px;
+        margin-top: 0;
+    }
+}
