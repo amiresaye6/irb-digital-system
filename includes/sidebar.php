@@ -33,88 +33,103 @@ if (session_status() === PHP_SESSION_NONE) {
 
     <ul class="sidebar-menu">
         <li class="menu-item">
-            <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'student'): ?>
-                <a href="/irb-digital-system/features/student/dashboard.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/dashboard.php']) ? ' is-active' : '' ?>">
-            <?php elseif(isset($_SESSION['role']) && $_SESSION['role'] === 'sample_officer'):?>
-                <a href="/irb-digital-system/features/sample_officer/dashboard.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/sample_officer/dashboard.php']) ? ' is-active' : '' ?>">
-            <?php elseif(isset($_SESSION['role']) && $_SESSION['role'] === 'admin'):?>
-                <a href="/irb-digital-system/features/admin/dashboard.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/dashboard.php']) ? ' is-active' : '' ?>">
-            <?php elseif(isset($_SESSION['role']) && $_SESSION['role'] === 'manager'):?>
-                <a href="/irb-digital-system/features/manager/dashboard.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/dashboard.php']) ? ' is-active' : '' ?>">
-            <?php elseif(isset($_SESSION['role']) && $_SESSION['role'] === 'reviewer'):?>
-                <a href="/irb-digital-system/features/reviewer/dashboard.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/dashboard.php']) ? ' is-active' : '' ?>">
-            <?php elseif(isset($_SESSION['role']) && $_SESSION['role'] === 'super_admin'):?>
-                <a href="/irb-digital-system/features/admin/dashboard.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/dashboard.php']) ? ' is-active' : '' ?>">
-            <?php endif; ?>
-            <i class="fa-solid fa-chart-line"></i>
-                <span>لوحة التحكم</span>
-            </a>
+            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'student'): ?>
+                <a href="/irb-digital-system/features/student/dashboard.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/dashboard.php']) ? ' is-active' : '' ?>">
+                <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'sample_officer'): ?>
+                    <a href="/irb-digital-system/features/sample_officer/dashboard.php"
+                        class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/sample_officer/dashboard.php']) ? ' is-active' : '' ?>">
+                    <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                        <a href="/irb-digital-system/features/admin/dashboard.php"
+                            class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/dashboard.php']) ? ' is-active' : '' ?>">
+                        <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'manager'): ?>
+                            <a href="/irb-digital-system/features/manager/dashboard.php"
+                                class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/dashboard.php']) ? ' is-active' : '' ?>">
+                            <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'reviewer'): ?>
+                                <a href="/irb-digital-system/features/reviewer/dashboard.php"
+                                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/dashboard.php']) ? ' is-active' : '' ?>">
+                                <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'super_admin'): ?>
+                                    <a href="/irb-digital-system/features/admin/dashboard.php"
+                                        class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/dashboard.php']) ? ' is-active' : '' ?>">
+                                    <?php endif; ?>
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    <span>لوحة التحكم</span>
+                                </a>
         </li>
 
         <!-- Student Role Links -->
-        <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'student'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'student'): ?>
             <?php
-                require_once __DIR__ . '/../classes/Applications.php';
-                $sidebarAppObj = new Applications();
-                $sidebarUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
+            require_once __DIR__ . '/../classes/Applications.php';
+            $sidebarAppObj = new Applications();
+            $sidebarUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
             ?>
             <li class="menu-category">
                 <span class="category-label">منطقة الطالب</span>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/student/apply.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/apply.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/student/apply.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/apply.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-file-circle-plus"></i>
                     <span>تقديم بحث جديد</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/student/student_researches.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/student_researches.php', '/irb-digital-system/features/student/student_research_details.php', '/irb-digital-system/features/student/update_application.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/student/student_researches.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/student_researches.php', '/irb-digital-system/features/student/student_research_details.php', '/irb-digital-system/features/student/update_application.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-folder-open"></i>
                     <span>أبحاثي</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/student/get_certificates.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/get_certificates.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/student/get_certificates.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/get_certificates.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-folder-open"></i>
                     <span>شهاداتى</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/student/pending_payments.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/pending_payments.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/student/pending_payments.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/pending_payments.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-hourglass-half"></i>
                     <span>المدفوعات المعلقة</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/student/payment_history.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/payment_history.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/student/payment_history.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/payment_history.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-receipt"></i>
                     <span>سجل المدفوعات</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/student/student_notifications.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/student_notifications.php', '/irb-digital-system/features/student/notification_details.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/student/student_notifications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/student/student_notifications.php', '/irb-digital-system/features/student/notification_details.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-bell"></i>
                     <span>الإشعارات</span>
                     <?php if ($sidebarUnread > 0): ?>
-                        <span style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $sidebarUnread ?></span>
+                        <span
+                            style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $sidebarUnread ?></span>
                     <?php endif; ?>
                 </a>
             </li>
         <?php endif; ?>
 
         <!-- Admin Role Links (Restricted) -->
-        <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
             <li class="menu-category">
                 <span class="category-label">منطقة الإدارة</span>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/pending_applications.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/pending_applications.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/pending_applications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/pending_applications.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-hourglass-end"></i>
                     <span>الطلبات قيد المراجعة</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/system_logs.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/system_logs.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/system_logs.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/system_logs.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-list-check"></i>
                     <span>سجل النظام</span>
                 </a>
@@ -122,80 +137,88 @@ if (session_status() === PHP_SESSION_NONE) {
         <?php endif; ?>
 
         <!-- Super Admin Role Links -->
-          <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'super_admin'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'super_admin'): ?>
             <li class="menu-category">
                 <span class="category-label">منطقة المشرف العام</span>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/manage_users.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/manage_users.php', '/irb-digital-system/features/admin/add_user.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/manage_users.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/manage_users.php', '/irb-digital-system/features/admin/add_user.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-users-gear"></i>
                     <span>إدارة المستخدمين</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/pending_applications.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/pending_applications.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/pending_applications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/pending_applications.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-hourglass-end"></i>
                     <span>الطلبات قيد المراجعة</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/payments.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/payments.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/payments.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/payments.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-money-check-dollar"></i>
                     <span>إدارة المدفوعات</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/reviewer/history.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/history.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/reviewer/history.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/history.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-clipboard-list"></i>
                     <span>سجل المراجعات</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/system_logs.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/system_logs.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/system_logs.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/system_logs.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-list-check"></i>
                     <span>سجل النظام</span>
                 </a>
             </li>
-            
+
         <?php endif; ?>
 
         <!-- Sample Officer Role Links -->
-        <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'sample_officer'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'sample_officer'): ?>
             <li class="menu-category">
                 <span class="category-label">منطقة ضابط العينات</span>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/sample_officer/requests_history.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/sample_officer/requests_history.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/sample_officer/requests_history.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/sample_officer/requests_history.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                     <span>سجل العينات المنجزة</span>
                 </a>
             </li>
             <?php
-                if (!isset($sidebarAppObj)) {
-                    require_once __DIR__ . '/../classes/Applications.php';
-                    $sidebarAppObj = new Applications();
-                }
-                $samplerUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
+            if (!isset($sidebarAppObj)) {
+                require_once __DIR__ . '/../classes/Applications.php';
+                $sidebarAppObj = new Applications();
+            }
+            $samplerUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
             ?>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/sample_officer/notifications.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/sample_officer/notifications.php', '/irb-digital-system/features/sample_officer/notification_details.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/sample_officer/notifications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/sample_officer/notifications.php', '/irb-digital-system/features/sample_officer/notification_details.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-bell"></i>
                     <span>الإشعارات</span>
                     <?php if ($samplerUnread > 0): ?>
-                        <span style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $samplerUnread ?></span>
+                        <span
+                            style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $samplerUnread ?></span>
                     <?php endif; ?>
                 </a>
             </li>
         <?php endif; ?>
 
         <!-- Reviewer Role Links -->
-        <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'reviewer'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'reviewer'): ?>
             <?php
-                if (!isset($sidebarAppObj)) {
-                    require_once __DIR__ . '/../classes/Applications.php';
-                    $sidebarAppObj = new Applications();
-                }
-                $reviewerUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
+            if (!isset($sidebarAppObj)) {
+                require_once __DIR__ . '/../classes/Applications.php';
+                $sidebarAppObj = new Applications();
+            }
+            $reviewerUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
             ?>
             <li class="menu-category">
                 <span class="category-label">منطقة المراجع</span>
@@ -204,64 +227,74 @@ if (session_status() === PHP_SESSION_NONE) {
                 <?php
                 $sidebarPendingCount = 0;
                 if (isset($_SESSION['user_id'])) {
-                    if (!class_exists('Reviews')) require_once __DIR__ . '/../classes/Reviews.php';
+                    if (!class_exists('Reviews'))
+                        require_once __DIR__ . '/../classes/Reviews.php';
                     $sidebarReviews = new Reviews();
                     $sidebarPendingAssignments = $sidebarReviews->getPendingAssignments($_SESSION['user_id']);
                     $sidebarPendingCount = count($sidebarPendingAssignments);
                 }
                 ?>
-                <a href="/irb-digital-system/features/reviewer/pending_assignments.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/pending_assignments.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/reviewer/pending_assignments.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/pending_assignments.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-inbox"></i>
                     <span>الأبحاث المعلقة</span>
                     <?php if ($sidebarPendingCount > 0): ?>
-                        <span style="background:#f59e0b;color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $sidebarPendingCount ?></span>
+                        <span
+                            style="background:#f59e0b;color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $sidebarPendingCount ?></span>
                     <?php endif; ?>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/reviewer/assigned_reserches.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/assigned_reserches.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/reviewer/assigned_reserches.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/assigned_reserches.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-microscope"></i>
                     <span>الأبحاث المسندة</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/reviewer/notifications.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/notifications.php', '/irb-digital-system/features/reviewer/notification_details.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/reviewer/notifications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/notifications.php', '/irb-digital-system/features/reviewer/notification_details.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-bell"></i>
                     <span>الإشعارات</span>
                     <?php if ($reviewerUnread > 0): ?>
-                        <span style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $reviewerUnread ?></span>
+                        <span
+                            style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $reviewerUnread ?></span>
                     <?php endif; ?>
                 </a>
             </li>
         <?php endif; ?>
 
         <!-- Manager Role Links (Expanded) -->
-        <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'manager'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'manager'): ?>
             <li class="menu-category">
                 <span class="category-label">منطقة المدير</span>
             </li>
-            
+
             <!-- Pages Moved From Admin -->
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/manage_users.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/manage_users.php', '/irb-digital-system/features/admin/add_user.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/manage_users.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/manage_users.php', '/irb-digital-system/features/admin/add_user.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-users-gear"></i>
                     <span>إدارة المستخدمين</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/reviewer/assign_reviewers.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/assign_reviewers.php', '/irb-digital-system/features/reviewer/assign_form.php', '/irb-digital-system/features/reviewer/submit_assignment.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/reviewer/assign_reviewers.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/assign_reviewers.php', '/irb-digital-system/features/reviewer/assign_form.php', '/irb-digital-system/features/reviewer/submit_assignment.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-user-check"></i>
                     <span>تعيين المراجعين</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/reviewer/history.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/history.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/reviewer/history.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/reviewer/history.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-clipboard-list"></i>
                     <span>سجل المراجعات</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/admin/payments.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/payments.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/admin/payments.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/payments.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-money-check-dollar"></i>
                     <span>إدارة المدفوعات</span>
                 </a>
@@ -269,50 +302,57 @@ if (session_status() === PHP_SESSION_NONE) {
 
             <!-- Original Manager Pages -->
             <li class="menu-item">
-                <a href="/irb-digital-system/features/manager/upload_signature.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/upload_signature.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/manager/upload_signature.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/upload_signature.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-file-signature"></i>
                     <span>رفع التوقيع</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/manager/dashboard2.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/dashboard2.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/manager/dashboard2.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/dashboard2.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-stamp"></i>
                     <span>الأبحاث الجاهزة للأعتماد النهائي</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/manager/final_approvals.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/final_approvals.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/manager/final_approvals.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/final_approvals.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-circle-check"></i>
                     <span>الاعتمادات النهائية</span>
                 </a>
             </li>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/manager/system_reportsAndStatistics.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/system_reportsAndStatistics.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/manager/system_reportsAndStatistics.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/system_reportsAndStatistics.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-chart-line"></i>
                     <span>التقارير والإحصائيات</span>
                 </a>
             </li>
             <?php
-                if (!isset($sidebarAppObj)) {
-                    require_once __DIR__ . '/../classes/Applications.php';
-                    $sidebarAppObj = new Applications();
-                }
-                $managerUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
+            if (!isset($sidebarAppObj)) {
+                require_once __DIR__ . '/../classes/Applications.php';
+                $sidebarAppObj = new Applications();
+            }
+            $managerUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
             ?>
             <li class="menu-item">
-                <a href="/irb-digital-system/features/manager/notifications.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/notifications.php', '/irb-digital-system/features/manager/notification_details.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/features/manager/notifications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/notifications.php', '/irb-digital-system/features/manager/notification_details.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-bell"></i>
                     <span>الإشعارات</span>
                     <?php if ($managerUnread > 0): ?>
-                        <span style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $managerUnread ?></span>
+                        <span
+                            style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $managerUnread ?></span>
                     <?php endif; ?>
                 </a>
             </li>
         <?php endif; ?>
 
-         <?php if(isset($_SESSION['role']) && $_SESSION['role'] !== 'admin'): ?>
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] !== 'admin'): ?>
             <li class="menu-item">
-                <a href="/irb-digital-system/includes/profile.php" class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/includes/profile.php']) ? ' is-active' : '' ?>">
+                <a href="/irb-digital-system/includes/profile.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/includes/profile.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-user"></i>
                     <span>الملف الشخصي</span>
                 </a>
@@ -325,12 +365,14 @@ if (session_status() === PHP_SESSION_NONE) {
         <div class="user-info">
             <i class="fa-solid fa-user-circle"></i>
             <div class="user-details">
-                <?php if(isset($_SESSION['role']) && $_SESSION['role'] !== 'admin'): ?>
-                    <a href="/irb-digital-system/includes/profile.php" class="user-name" style="text-decoration: none;" title="الملف الشخصي"><?= isset($_SESSION['full_name']) ? htmlspecialchars(mb_substr($_SESSION['full_name'], 0, 20, 'UTF-8')) : 'المستخدم' ?></a>
-                <?php else:?>
-                    <span class="user-name"><?= isset($_SESSION['full_name']) ? htmlspecialchars(mb_substr($_SESSION['full_name'], 0, 20, 'UTF-8'))  : 'المستخدم' ?></span>
+                <?php if (isset($_SESSION['role']) && $_SESSION['role'] !== 'admin'): ?>
+                    <a href="/irb-digital-system/includes/profile.php" class="user-name" style="text-decoration: none;"
+                        title="الملف الشخصي"><?= isset($_SESSION['full_name']) ? htmlspecialchars(mb_substr($_SESSION['full_name'], 0, 20, 'UTF-8')) : 'المستخدم' ?></a>
+                <?php else: ?>
+                    <span
+                        class="user-name"><?= isset($_SESSION['full_name']) ? htmlspecialchars(mb_substr($_SESSION['full_name'], 0, 20, 'UTF-8')) : 'المستخدم' ?></span>
                 <?php endif; ?>
-                
+
                 <!-- Descriptive Logout Button -->
                 <a href="javascript:void(0)" class="logout-link" id="logoutTrigger">
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -350,7 +392,7 @@ if (session_status() === PHP_SESSION_NONE) {
         <h3>تأكيد تسجيل الخروج</h3>
         <p>هل أنت متأكد أنك تريد مغادرة النظام؟</p>
         <div class="modal-actions">
-            <button class="btn-cancel" id="cancelLogout">إلغاء</button>
+            <button class="btn-cancel2" id="cancelLogout">إلغاء</button>
             <a href="/irb-digital-system/features/auth/logout.php" class="btn-confirm">تسجيل الخروج</a>
         </div>
     </div>
@@ -552,13 +594,20 @@ if (session_status() === PHP_SESSION_NONE) {
         width: 90%;
         max-width: 380px;
         text-align: center;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
         animation: modalScaleUp 0.25s ease-out;
     }
 
     @keyframes modalScaleUp {
-        from { transform: scale(0.85); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
+        from {
+            transform: scale(0.85);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
     }
 
     .modal-icon {
@@ -585,8 +634,12 @@ if (session_status() === PHP_SESSION_NONE) {
         justify-content: center;
     }
 
-    .btn-confirm, .btn-cancel {
-        padding: 10px 20px;
+    .btn-confirm,
+    .btn-cancel2 {
+        padding: 5px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
         border-radius: 8px;
         font-weight: 700;
         font-size: 0.9rem;
@@ -595,6 +648,11 @@ if (session_status() === PHP_SESSION_NONE) {
         text-decoration: none;
         border: none;
         flex: 1;
+        font-family: inherit;
+    }
+
+    .btn-cancel2 {
+        padding: 15px 0;
     }
 
     .btn-confirm {
@@ -606,12 +664,12 @@ if (session_status() === PHP_SESSION_NONE) {
         background: #d63031;
     }
 
-    .btn-cancel {
+    .btn-cancel2 {
         background: #f1f2f6;
         color: #2d3436;
     }
 
-    .btn-cancel:hover {
+    .btn-cancel2:hover {
         background: #dfe4ea;
     }
 
@@ -641,18 +699,18 @@ if (session_status() === PHP_SESSION_NONE) {
         padding: 10px 15px;
         border-radius: 8px;
         cursor: pointer;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     }
 
     @media (max-width: 1000px) {
         .mobile-menu-btn {
             display: block;
         }
-        
+
         .sidebar {
             transform: translateX(100%);
             transition: transform 0.3s ease-in-out;
-            box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
         }
 
         .sidebar.sidebar-open {
@@ -662,13 +720,13 @@ if (session_status() === PHP_SESSION_NONE) {
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Sidebar Toggle
         var menuBtn = document.getElementById('mobileMenuBtn');
         var sidebar = document.querySelector('.sidebar');
 
         if (menuBtn && sidebar) {
-            menuBtn.addEventListener('click', function() {
+            menuBtn.addEventListener('click', function () {
                 sidebar.classList.toggle('sidebar-open');
             });
         }
@@ -679,17 +737,17 @@ if (session_status() === PHP_SESSION_NONE) {
         const cancelLogout = document.getElementById('cancelLogout');
 
         if (logoutTrigger && logoutModal) {
-            logoutTrigger.addEventListener('click', function(e) {
+            logoutTrigger.addEventListener('click', function (e) {
                 e.preventDefault();
                 logoutModal.classList.add('is-visible');
             });
 
-            cancelLogout.addEventListener('click', function() {
+            cancelLogout.addEventListener('click', function () {
                 logoutModal.classList.remove('is-visible');
             });
 
             // Close modal when clicking background
-            logoutModal.addEventListener('click', function(e) {
+            logoutModal.addEventListener('click', function (e) {
                 if (e.target === logoutModal) {
                     logoutModal.classList.remove('is-visible');
                 }
