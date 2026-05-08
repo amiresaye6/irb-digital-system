@@ -64,7 +64,7 @@ $stageLabels = [
                     </div>
                 </div>
                 <div class="user-greeting">
-                    <span class="greeting-subtitle">مرحباً بك مجدداً 👋</span>
+                    <span class="greeting-subtitle">مرحباً بك مجدداً</span>
                     <h1 class="greeting-title"><?= htmlspecialchars($userData['full_name'] ?? 'مستخدم') ?></h1>
                     <div class="user-meta">
                         <span class="meta-item"><i class="fa-solid fa-envelope"></i>
