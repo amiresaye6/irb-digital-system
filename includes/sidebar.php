@@ -117,6 +117,13 @@ if (session_status() === PHP_SESSION_NONE) {
 
         <!-- Admin Role Links (Restricted) -->
         <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+            <?php
+            if (!isset($sidebarAppObj)) {
+                require_once __DIR__ . '/../classes/Applications.php';
+                $sidebarAppObj = new Applications();
+            }
+            $adminUnread = $sidebarAppObj->getUnreadNotificationCount($_SESSION['user_id']);
+            ?>
             <li class="menu-category">
                 <span class="category-label">منطقة الإدارة</span>
             </li>
@@ -134,7 +141,18 @@ if (session_status() === PHP_SESSION_NONE) {
                     <span>سجل النظام</span>
                 </a>
             </li>
+            <li class="menu-item">
+                <a href="/irb-digital-system/features/admin/notifications.php"
+                    class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/admin/notifications.php', '/irb-digital-system/features/admin/notification_details.php']) ? ' is-active' : '' ?>">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>الإشعارات</span>
+                    <?php if ($adminUnread > 0): ?>
+                        <span style="background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-right:auto;"><?= $adminUnread ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
         <?php endif; ?>
+
 
         <!-- Super Admin Role Links -->
         <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'super_admin'): ?>
@@ -322,13 +340,13 @@ if (session_status() === PHP_SESSION_NONE) {
                     <span>الاعتمادات النهائية</span>
                 </a>
             </li>
-            <li class="menu-item">
+            <!-- <li class="menu-item">
                 <a href="/irb-digital-system/features/manager/system_reportsAndStatistics.php"
                     class="menu-link<?= irb_sidebar_is_active(['/irb-digital-system/features/manager/system_reportsAndStatistics.php']) ? ' is-active' : '' ?>">
                     <i class="fa-solid fa-chart-line"></i>
                     <span>التقارير والإحصائيات</span>
                 </a>
-            </li>
+            </li> -->
             <?php
             if (!isset($sidebarAppObj)) {
                 require_once __DIR__ . '/../classes/Applications.php';
@@ -411,7 +429,7 @@ if (session_status() === PHP_SESSION_NONE) {
         flex-direction: column;
         z-index: 100;
         box-shadow: 2px 0 12px rgba(44, 62, 80, 0.15);
-        overflow-y: auto;
+        overflow: hidden; /* Prevent double scrollbar, let .sidebar-menu handle scrolling */
     }
 
     .sidebar-header {
@@ -453,6 +471,12 @@ if (session_status() === PHP_SESSION_NONE) {
         margin: 0;
         flex: 1;
         overflow-y: auto;
+        /* ── Hidden scrollbar (modern style) ── */
+        scrollbar-width: none;       /* Firefox */
+        -ms-overflow-style: none;    /* IE / Edge */
+    }
+    .sidebar-menu::-webkit-scrollbar {
+        display: none;               /* Chrome / Safari / Opera */
     }
 
     .menu-category {
@@ -673,18 +697,14 @@ if (session_status() === PHP_SESSION_NONE) {
         background: #dfe4ea;
     }
 
-    /* Scrollbar styling */
+    /* Hidden scrollbar — scroll works, bar is invisible (modern style) */
+    .sidebar {
+        scrollbar-width: none;        /* Firefox */
+        -ms-overflow-style: none;     /* IE / Edge */
+    }
     .sidebar::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .sidebar::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-        background: rgba(26, 188, 156, 0.3);
-        border-radius: 3px;
+        width: 0;
+        background: transparent;      /* Chrome / Safari / Opera */
     }
 
     /* Responsive */

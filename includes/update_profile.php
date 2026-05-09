@@ -5,7 +5,7 @@ require_once __DIR__ . "/../classes/Auth.php";
 
 // All non-admin users can update their profile
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] === 'admin') {
-    header('Location: /irb-digital-system/features/auth/login.php');
+    header('Location: ../features/auth/login.php');
     exit;
 }
 
@@ -57,3 +57,4 @@ if($dbobj->updateById("users", $user_id, $data)) {
 header("Location: profile.php");
 exit();
 ?>
+

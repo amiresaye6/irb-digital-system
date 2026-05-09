@@ -46,8 +46,8 @@ if ($application_id) {
     <title>تفاصيل الإشعار | نظام إدارة الموافقات البحثية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
+    <link rel="stylesheet" href="../../includes/style.css">
+    <link rel="stylesheet" href="../../assets/css/global.css">
     <style>
         body { background: var(--bg-page); }
         .content { margin-right: 260px; min-height: 100vh; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; }
@@ -78,8 +78,8 @@ if ($application_id) {
         .app-detail-val.redacted { color: #e74c3c; font-style: italic; }
 
         .actions { display: flex; gap: 15px; justify-content: flex-end; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-light); }
-        .btn-primary { background: var(--primary-base); color: white; padding: 10px 20px; border-radius: var(--radius-md); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-submit { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; padding: 10px 20px; border-radius: var(--radius-md); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
         .btn-secondary { background: var(--bg-page); color: var(--text-main); border: 1px solid var(--border-dark); padding: 10px 20px; border-radius: var(--radius-md); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
         .btn-secondary:hover { background: #e2e8f0; }
 
@@ -142,10 +142,12 @@ if ($application_id) {
             <div class="actions">
                 <a href="notifications.php" class="btn-secondary"><i class="fa-solid fa-arrow-right"></i> العودة للإشعارات</a>
                 <?php if ($application_id): ?>
-                    <a href="review_form.php?application_id=<?= $application_id ?>" class="btn-primary">الذهاب لنموذج المراجعة <i class="fa-solid fa-microscope"></i></a>
+                    <a href="review_form.php?application_id=<?= $application_id ?>" class="btn-submit">الذهاب لنموذج المراجعة <i class="fa-solid fa-microscope"></i></a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 </body>
 </html>
+
+

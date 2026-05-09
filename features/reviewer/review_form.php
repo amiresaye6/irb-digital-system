@@ -116,8 +116,8 @@ $success_msg = $_GET['success'] ?? null;
 
         /* Action Area */
         .action-area { display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap; }
-        .btn-primary { background:var(--accent-base); color:white; border:none; padding:12px 24px; border-radius:var(--radius-md); cursor:pointer; font-family:inherit; font-weight:800; font-size:0.95rem; transition:all var(--transition-smooth); box-shadow:var(--shadow-md); display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
-        .btn-primary:hover { background:var(--accent-dark); transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+        .btn-primary { background:linear-gradient(135deg, var(--primary-base), var(--accent-base)); color:white; border:none; padding:12px 24px; border-radius:var(--radius-md); cursor:pointer; font-family:inherit; font-weight:800; font-size:0.95rem; transition:all var(--transition-smooth); box-shadow:var(--shadow-md); display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
         .btn-secondary { background:var(--primary-light); color:var(--primary-base); border:2px solid var(--primary-base); padding:12px 24px; border-radius:var(--radius-md); font-family:inherit; font-weight:800; font-size:0.95rem; transition:all var(--transition-smooth); display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
         .btn-secondary:hover { background:var(--primary-base); color:white; transform:translateY(-2px); }
 
@@ -298,3 +298,4 @@ $success_msg = $_GET['success'] ?? null;
     </div>
 </body>
 </html>
+

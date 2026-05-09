@@ -350,7 +350,7 @@ $applications = $reviewsObj->getApplicationsUnderReview();
         }
 
         .btn-action {
-            background: var(--accent-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             text-decoration: none;
             padding: 8px 16px;
@@ -365,11 +365,7 @@ $applications = $reviewsObj->getApplicationsUnderReview();
             white-space: nowrap;
         }
 
-        .btn-action:hover {
-            background: var(--accent-dark);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-        }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
 
         .empty-state {
             text-align: center;
@@ -490,6 +486,44 @@ $applications = $reviewsObj->getApplicationsUnderReview();
                 justify-content: center;
             }
         }
+
+        
+        @media (max-width: 768px) {
+            .data-table thead { display: none; }
+            .data-table, .data-table tbody, .data-table tr, .data-table td {
+                display: block; width: 100%; box-sizing: border-box;
+            }
+            .data-table tr {
+                background: var(--bg-surface);
+                margin-bottom: 18px;
+                border-radius: var(--radius-lg);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+                border: 1px solid var(--border-light);
+                padding: 18px;
+                transition: transform 0.2s;
+            }
+            .data-table tr:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); background-color: var(--bg-surface); }
+            .data-table td {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 13px 0;
+                border-bottom: 1px solid var(--primary-light);
+                gap: 8px;
+            }
+            .data-table td:last-child { border-bottom: none; padding-bottom: 0; }
+            .data-table td:first-child { padding-top: 0; }
+            .data-table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--primary-base);
+                font-size: 0.9rem;
+                border-bottom: 2px solid var(--accent-base);
+                display: inline-block;
+                padding-bottom: 3px;
+            }
+            .badge-serial, .status-badge, .btn-action { width: fit-content; align-self: flex-start; }
+        }
     </style>
 </head>
 <body>
@@ -603,10 +637,10 @@ $applications = $reviewsObj->getApplicationsUnderReview();
                                     data-status="<?= $statusKey ?>"
                                     data-date="<?= htmlspecialchars($app['created_at']) ?>"
                                 >
-                                    <td>
+                                    <td data-label="رقم الملف">
                                         <span class="badge-serial"><?= htmlspecialchars($app['serial_number']) ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="بيانات البحث">
                                         <div class="app-title">
                                             <?= htmlspecialchars($app['title']) ?>
                                         </div>
@@ -619,7 +653,7 @@ $applications = $reviewsObj->getApplicationsUnderReview();
                                             <?php endif; ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="تاريخ التقديم">
                                         <div class="date-cell">
                                             <span class="date-main"><?= htmlspecialchars($applicationDate) ?></span>
                                             <small class="date-time">
@@ -628,7 +662,7 @@ $applications = $reviewsObj->getApplicationsUnderReview();
                                             </small>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="حالة الإسناد">
                                         <?php if(!$active): ?>
                                             <span class="status-badge pending">
                                                 <i class="fa-solid fa-hourglass-end"></i>
@@ -646,7 +680,7 @@ $applications = $reviewsObj->getApplicationsUnderReview();
                                             </span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="الإجراءات">
                                         <a href="assign_form.php?application_id=<?= $app['id'] ?>" class="btn-action">
                                             <i class="fa-solid <?= $active ? 'fa-eye' : 'fa-user-plus' ?>"></i>
                                             <?= $active ? 'متابعة' : 'إسناد' ?>

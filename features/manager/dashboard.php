@@ -40,8 +40,8 @@ $reviewerData = $workloadData['data'];
     <title>لوحة تحكم المدير | نظام إدارة الموافقات البحثية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
+    <link rel="stylesheet" href="../../includes/style.css">
+    <link rel="stylesheet" href="../../assets/css/global.css">
     <style>
         body { background: var(--bg-page); }
 
@@ -232,6 +232,31 @@ $reviewerData = $workloadData['data'];
             position: relative;
             height: 380px;
             width: 100%;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 992px) {
+            .content {
+                margin-right: 0;
+                padding: 24px 18px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content { padding: 18px 12px; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .page-header-text h2 { font-size: 1.4rem; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+            .kpi-value { font-size: 2rem; }
+            .charts-grid { grid-template-columns: 1fr; gap: 20px; }
+            .chart-container { height: 280px; }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .kpi-card { padding: 18px 14px; }
+            .kpi-value { font-size: 1.7rem; }
+            .chart-container { height: 240px; }
         }
     </style>
 </head>
@@ -463,3 +488,4 @@ $reviewerData = $workloadData['data'];
     </script>
 </body>
 </html>
+

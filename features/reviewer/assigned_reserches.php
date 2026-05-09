@@ -315,7 +315,7 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
         }
 
         .btn-action {
-            background: var(--accent-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             text-decoration: none;
             padding: 8px 16px;
@@ -330,11 +330,7 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
             white-space: nowrap;
         }
 
-        .btn-action:hover {
-            background: var(--accent-dark);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-        }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
 
         .empty-state {
             text-align: center;
@@ -666,3 +662,4 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
     </script>
 </body>
 </html>
+

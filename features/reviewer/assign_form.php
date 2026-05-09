@@ -43,9 +43,9 @@ $history = $reviewsObj->getAssignmentHistory($application_id);
     <title>إسناد مراجع</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/irb-select.css">
+    <link rel="stylesheet" href="../../includes/style.css">
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <link rel="stylesheet" href="../../assets/css/irb-select.css">
     <style>
         .page-title {
             color: var(--primary-base);
@@ -256,7 +256,7 @@ $history = $reviewsObj->getAssignmentHistory($application_id);
         }
 
         .btn-submit {
-            background: var(--accent-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             border: none;
             padding: 12px 24px;
@@ -271,8 +271,8 @@ $history = $reviewsObj->getAssignmentHistory($application_id);
             gap: 8px;
         }
 
-        .btn-submit:hover { background: var(--accent-dark); transform: translateY(-2px); }
-        .btn-submit:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
+        .btn-submit:disabled { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); cursor: not-allowed; transform: none; }
 
         .btn-back {
             background: var(--primary-light);
@@ -286,6 +286,7 @@ $history = $reviewsObj->getAssignmentHistory($application_id);
             align-items: center;
             gap: 8px;
         }
+        .btn-back:hover { background: var(--primary-base); color: white; }
 
         .warning-box {
             background: #fff8f8;

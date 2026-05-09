@@ -28,8 +28,8 @@ $unreadCount = $appObj->getUnreadNotificationCount($reviewer_id);
     <title>إشعارات المراجع | نظام إدارة الموافقات البحثية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
+    <link rel="stylesheet" href="../../includes/style.css">
+    <link rel="stylesheet" href="../../assets/css/global.css">
     <style>
         body { background: var(--bg-page); }
         .content { margin-right: 260px; min-height: 100vh; padding: 30px 24px; display: flex; flex-direction: column; align-items: center; }
@@ -43,8 +43,8 @@ $unreadCount = $appObj->getUnreadNotificationCount($reviewer_id);
         .notif-count { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--primary-light); color: var(--primary-base); font-weight: 700; font-size: 0.88rem; }
         .notif-count .badge { background: var(--accent-base); color: white; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
         
-        .btn-mark-all { background: var(--primary-base); color: white; border: none; padding: 9px 18px; border-radius: var(--radius-md); font-family: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-smooth); }
-        .btn-mark-all:hover { background: var(--accent-base); transform: translateY(-2px); }
+        .btn-mark-all { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; border: none; padding: 9px 18px; border-radius: var(--radius-md); font-family: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-smooth); }
+        .btn-mark-all:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
 
         .notif-list { display: flex; flex-direction: column; gap: 12px; }
         
@@ -131,3 +131,4 @@ $unreadCount = $appObj->getUnreadNotificationCount($reviewer_id);
     </div>
 </body>
 </html>
+

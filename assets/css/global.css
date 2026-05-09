@@ -43,11 +43,102 @@
 
     --shadow-sm: 0 2px 4px rgba(44, 62, 80, 0.1);
     --shadow-md: 0 4px 8px rgba(44, 62, 80, 0.12);
-    --shadow-lg: 0 8px 16px rgba(44, 62, 80, 0.15);
+    --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    --shadow-glow: 0 0 15px rgba(6, 182, 212, 0.3);
 
     /* 7. Transitions */
     --transition-smooth: 0.3s ease;
-/* (15, 23, 42, 0.04); */
-    --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-    --shadow-glow: 0 0 15px rgba(6, 182, 212, 0.3); /* Cyan glow */
+
+    /* 8. Action Button Gradient (primary save/submit buttons) */
+    --btn-primary-gradient: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    --btn-primary-hover-shadow: 0 6px 20px rgba(26, 188, 156, 0.35);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   Global primary action button style
+   Applies the premium teal gradient to all save/submit buttons.
+   Specific red/amber/grey destructive buttons keep their own color.
+───────────────────────────────────────────────────────────────── */
+.btn-save,
+.btn-submit,
+.btn-primary,
+.btn-next,
+.btn-verify,
+.btn-action,
+.btn-accept,
+.btn-download,
+.btn-export,
+.btn-activate,
+.modal-confirm.green,
+.irb-modal-confirm.accept,
+.modal-btn-confirm {
+    background: var(--btn-primary-gradient) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.btn-save:hover,
+.btn-submit:hover,
+.btn-primary:hover,
+.btn-next:hover,
+.btn-verify:hover,
+.btn-action:hover,
+.btn-accept:hover,
+.btn-download:hover,
+.btn-export:hover,
+.btn-activate:hover,
+.modal-confirm.green:hover,
+.irb-modal-confirm.accept:hover,
+.modal-btn-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--btn-primary-hover-shadow) !important;
+    opacity: 0.95;
+}
+
+
+
+.btn-submit {
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    transition: all var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
+}
+
+.btn-submit:disabled {
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-back {
+    background: var(--primary-light);
+    color: var(--primary-base);
+    border: 2px solid var(--primary-base);
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-back:hover {
+    background: var(--primary-base);
+    color: white;
 }
