@@ -1,0 +1,679 @@
+/* /assets/css/student_view_application.css */
+
+body {
+    background: var(--bg-page);
+}
+
+.content {
+    margin-right: 260px;
+    min-height: 100vh;
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.content>* {
+    width: 100%;
+    max-width: 1050px;
+}
+
+.page-title {
+    color: var(--primary-base);
+    font-size: 1.5rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.page-title i {
+    color: var(--accent-base);
+}
+
+.page-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: var(--bg-surface);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-light);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.card-header h3 {
+    color: var(--primary-base);
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.card-header i {
+    color: var(--accent-base);
+    font-size: 1.1rem;
+}
+
+/* =========================================
+   Progress Timeline (Responsive)
+   ========================================= */
+.progress-card {
+    padding: 30px 24px 36px;
+}
+
+.progress-track {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    padding: 14px 0 0;
+}
+
+/* Base track line (Horizontal) */
+.progress-track::before {
+    content: '';
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    left: 40px;
+    height: 4px;
+    background: var(--border-light);
+    border-radius: 4px;
+    z-index: 0;
+}
+
+/* Filled track line (Horizontal) */
+.progress-line-filled {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    height: 4px;
+    /* Uses CSS variable from HTML */
+    width: calc(var(--progress-percent) - (var(--progress-percent) * 0.8px)); 
+    background: linear-gradient(to left, var(--accent-base), var(--primary-base));
+    border-radius: 4px;
+    z-index: 0;
+    transition: all 0.6s;
+}
+
+.progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    padding: 0 2px;
+}
+
+.step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    border: 3px solid var(--border-light);
+    background: white;
+    color: var(--text-muted);
+    transition: all 0.4s;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.progress-step.completed .step-circle {
+    background: var(--accent-base);
+    border-color: var(--accent-base);
+    color: white;
+    box-shadow: 0 4px 12px rgba(26, 188, 156, 0.35);
+}
+
+.progress-step.active .step-circle {
+    background: var(--accent-base);
+    border-color: var(--accent-base);
+    color: white;
+    box-shadow: 0 0 0 6px rgba(26, 188, 156, 0.2);
+    animation: pulse 2s infinite;
+}
+
+.progress-step.rejected .step-circle {
+    background: #e74c3c;
+    border-color: #e74c3c;
+    color: white;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.35);
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 6px rgba(26, 188, 156, 0.2); }
+    50% { box-shadow: 0 0 0 12px rgba(26, 188, 156, 0.08); }
+}
+
+.step-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.3;
+    max-width: 95px;
+}
+
+.progress-step.completed .step-label,
+.progress-step.active .step-label {
+    color: var(--primary-base);
+    font-weight: 800;
+}
+
+/* =========================================
+   Mobile Responsiveness (Vertical Timeline)
+   ========================================= */
+@media(max-width: 992px) {
+    .content {
+        margin-right: 0;
+        padding: 24px 14px;
+    }
+    .summary-grid, .docs-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    /* Change Timeline to Vertical */
+    .progress-card {
+        padding: 24px 20px;
+    }
+
+    .progress-track {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0;
+        gap: 20px;
+        overflow: hidden; /* Removes the horizontal scroll completely */
+    }
+
+    /* Make base line vertical */
+    .progress-track::before {
+        top: 20px;
+        bottom: 20px;
+        right: 20px; /* Centers it behind the 44px circle in RTL */
+        left: auto;
+        width: 4px;
+        height: auto;
+    }
+
+    /* Make filled line vertical */
+    .progress-line-filled {
+        top: 20px;
+        right: 20px;
+        left: auto;
+        width: 4px;
+        /* Swap width logic to height logic */
+        height: calc(var(--progress-percent) - (var(--progress-percent) * 0.8px)); 
+        background: linear-gradient(to bottom, var(--accent-base), var(--primary-base));
+    }
+
+    /* Realign Steps side-by-side */
+    .progress-step {
+        flex-direction: row;
+        width: 100%;
+        padding: 0;
+        gap: 15px;
+    }
+
+    .step-circle {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    .step-label {
+        text-align: right;
+        max-width: 100%;
+        font-size: 0.95rem;
+    }
+}
+
+.progress-line-filled {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    height: 4px;
+    background: linear-gradient(to left, var(--accent-base), var(--primary-base));
+    border-radius: 4px;
+    z-index: 0;
+    transition: all 0.6s;
+}
+
+/* Details Section */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.info-group {
+    background: linear-gradient(180deg, rgba(44, 62, 80, 0.03) 0%, #fff 100%);
+    border: 1px solid rgba(189, 195, 199, 0.55);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+}
+
+.info-label {
+    font-weight: 800;
+    color: var(--primary-base);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    font-size: 1rem;
+    color: var(--text-main);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+}
+
+.wide-group {
+    grid-column: 1 / -1;
+}
+
+.badge-serial {
+    font-weight: 800;
+    color: white;
+    background: var(--primary-base);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+}
+
+.details-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.details-list li {
+    background: #fff;
+    border: 1px solid rgba(189, 195, 199, 0.65);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.details-empty {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Documents Grid */
+.docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.doc-card {
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.02) 0%, #fff 100%);
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all var(--transition-smooth);
+}
+
+.doc-card:hover {
+    border-color: var(--accent-base);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.doc-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.doc-icon i {
+    font-size: 1.2rem;
+    color: white;
+}
+
+.doc-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.doc-name {
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.doc-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.doc-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all var(--transition-smooth);
+    border: 1.5px solid var(--border-light);
+    background: #fff;
+    color: var(--primary-base);
+    font-family: inherit;
+}
+
+.doc-btn:hover {
+    background: var(--primary-base);
+    color: white;
+    border-color: var(--primary-base);
+}
+
+.no-docs {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+}
+
+.no-docs i {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    opacity: 0.4;
+    display: block;
+}
+
+/* Feedback Section */
+.feedback-item {
+    padding: 14px 18px;
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.02) 0%, #fff 100%);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    border-right: 4px solid var(--accent-base);
+}
+
+.feedback-item.dec-approved {
+    border-right-color: #27ae60;
+}
+
+.feedback-item.dec-rejected {
+    border-right-color: #e74c3c;
+}
+
+.feedback-item.dec-needs_modification {
+    border-right-color: #f39c12;
+}
+
+.feedback-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.feedback-reviewer {
+    font-weight: 800;
+    color: var(--primary-base);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.feedback-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.feedback-badge.approved {
+    background: var(--status-approved-bg);
+    color: var(--status-approved-text);
+}
+
+.feedback-badge.rejected {
+    background: var(--status-rejected-bg);
+    color: var(--status-rejected-text);
+}
+
+.feedback-badge.needs_modification {
+    background: #fdf2e9;
+    color: #b9770e;
+}
+
+.feedback-text {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    line-height: 1.6;
+    padding: 10px 14px;
+    background: var(--bg-page);
+    border-radius: 8px;
+}
+
+.feedback-date {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Status Banners */
+.mod-banner {
+    background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+}
+
+.mod-banner i {
+    font-size: 1.6rem;
+}
+
+.mod-banner a {
+    background: white;
+    color: #f39c12;
+    padding: 8px 18px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition-smooth);
+    margin-right: auto;
+    font-family: inherit;
+}
+
+.mod-banner a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.approved-banner {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    color: white;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+}
+
+.approved-banner i {
+    font-size: 1.6rem;
+}
+
+.rejected-banner {
+    background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
+    color: white;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(192, 57, 43, 0.3);
+}
+
+.rejected-banner i {
+    font-size: 1.6rem;
+}
+
+/* Actions & Buttons */
+.action-area {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: var(--accent-base);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    transition: all var(--transition-smooth);
+    box-shadow: var(--shadow-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: var(--primary-light);
+    color: var(--primary-base);
+    border: 2px solid var(--primary-base);
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    transition: all var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background: var(--primary-base);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d5f5e3 0%, #eafaf1 100%);
+    color: #1e8449;
+    padding: 14px 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid #a9dfbf;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    animation: slideDown 0.4s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Responsiveness */
+@media(max-width: 992px) {
+    .content {
+        margin-right: 0;
+        padding: 24px 14px;
+    }
+
+    .summary-grid,
+    .docs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-track {
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    .progress-step {
+        min-width: 75px;
+    }
+}

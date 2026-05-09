@@ -1,0 +1,205 @@
+/* =========================================
+   Layout & Container Defaults
+   ========================================= */
+body {
+    background-color: var(--bg-page);
+    font-family: 'Cairo', sans-serif;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.content {
+    margin-right: 260px;
+    /* Aligned with the sidebar */
+    min-height: 100vh;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================
+   Success Card Wrapper (Centering Logic)
+   ========================================= */
+.success-wrapper {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.success-card {
+    background: var(--bg-surface);
+    padding: 50px 40px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    max-width: 550px;
+    width: 100%;
+    border-top: 8px solid var(--success-base);
+    animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* =========================================
+   Card Elements
+   ========================================= */
+.icon-box {
+    width: 90px;
+    height: 90px;
+    background: var(--success-light);
+    color: var(--success-base);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 45px;
+    margin: 0 auto 25px;
+    box-shadow: 0 0 0 10px rgba(39, 174, 96, 0.1);
+}
+
+.success-title {
+    color: var(--primary-base);
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 15px 0;
+}
+
+.success-message {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin: 0 0 25px 0;
+}
+
+.serial-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--primary-light);
+    color: var(--primary-base);
+    padding: 12px 30px;
+    border-radius: var(--radius-md);
+    font-weight: 800;
+    font-size: 1.4rem;
+    border: 2px dashed var(--primary-base);
+    margin-bottom: 25px;
+    font-family: monospace, 'Cairo';
+    letter-spacing: 1px;
+}
+
+/* Informational Alert inside Card */
+.info-alert {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    padding: 15px 20px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: right;
+    margin-bottom: 35px;
+}
+
+.info-alert i {
+    color: var(--accent-base);
+    font-size: 1.2rem;
+    margin-top: 3px;
+}
+
+.info-alert span {
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* =========================================
+   Action Buttons
+   ========================================= */
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 14px 25px;
+    border-radius: var(--radius-md);
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.btn-primary {
+    background-color: var(--accent-base);
+    color: white;
+    box-shadow: 0 4px 15px rgba(26, 188, 156, 0.25);
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(26, 188, 156, 0.35);
+}
+
+.btn-secondary {
+    background-color: var(--bg-page);
+    color: var(--primary-base);
+    border: 2px solid var(--border-light);
+}
+
+.btn-secondary:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary-base);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   Responsive Adjustments
+   ========================================= */
+@media (max-width: 992px) {
+    .content {
+        margin-right: 0;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .success-card {
+        padding: 30px 20px;
+    }
+
+    .success-title {
+        font-size: 1.6rem;
+    }
+
+    .serial-badge {
+        font-size: 1.2rem;
+        padding: 10px 20px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+}

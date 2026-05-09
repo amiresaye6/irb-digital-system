@@ -1,27 +1,26 @@
 <?php
-require_once __DIR__ . "/../../classes/Auth.php";
-Auth::checkRole('student'); 
-
+// Require the main initialization file (which handles sessions, env, DB, and Auth)
 require_once __DIR__ . '/../../init.php';
-require_once __DIR__ . '/../../includes/sidebar.php';
-require_once __DIR__ . '/../../classes/Applications.php';
+require_once __DIR__ . '/../../includes/irb_helpers.php';
+require_once __DIR__ . '/../../includes/pagination.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Secure the page
+Auth::checkRole(['student']);
 
-function user() {
-        return [
-            'id'        => $_SESSION['user_id']   ?? null,
-            'full_name' => $_SESSION['full_name'] ?? null,
-            'role'      => $_SESSION['role']       ?? null,
-            'email'     => $_SESSION['email']      ?? null,
-        ];
-    }
-$userData = user();
-$appObj = new Applications();
-$student_id = $_SESSION['user_id'];
-$applications = $appObj->getStudentApplications($student_id);// returns many applications with(id, serial_number, title, principal_investigator, current_stage, created_at, updated_at)
+// Initialize Database
+$db = new Database();
+$conn = $db->getconn();
+
+$userData = Auth::user();
+$student_id = $userData['id'];
+
+// Securely fetch applications using prepared statements
+$stmt = $conn->prepare("SELECT id, serial_number, title, principal_investigator, current_stage, created_at, updated_at FROM applications WHERE student_id = ? ORDER BY created_at DESC");
+$stmt->bind_param("i", $student_id);
+$stmt->execute();
+$result = $stmt->get_result();
+$applications = $result->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
 
 $stageLabels = [
     'pending_admin' => ['مراجعة أولية', 'fa-hourglass-half', 'pending'],
@@ -33,271 +32,173 @@ $stageLabels = [
     'approved' => ['معتمد نهائياً', 'fa-circle-check', 'approved'],
     'rejected' => ['مرفوض', 'fa-circle-xmark', 'rejected'],
 ];
-
-
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة التحكم</title>
-    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    
-    <style>
-        body {
-            background-color: var(--bg-page);
-            font-family: 'Cairo', sans-serif;
-            margin: 0;
-            display: flex;
-        }
+    <title>لوحة التحكم | النظام الرقمي</title>
 
-        .main-content {
-            flex: 1;
-            margin-right: 280px;
-            padding: 40px;
-            min-height: 100vh;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-        .page-header {
-            margin-bottom: 30px;
-            text-align: right;
-        }
-
-        .page-title-container {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 12px;
-        }
-
-        .page-title-container h1 {
-            color: var(--primary-base);
-            font-size: 2rem;
-            font-weight: 800;
-            margin: 0;
-        }
-
-        .page-title-container i {
-            color: var(--accent-base); 
-            font-size: 1.8rem;
-        }
-
-        .page-subtitle {
-            color: var(--text-muted);
-            margin-top: 8px;
-            font-size: 1.1rem;
-        }
-        /* --------------------------------------------- */
-
-        .user-profile-section {
-            background: var(--bg-surface);
-            padding: 25px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md);
-            border-right: 6px solid var(--accent-base);
-            margin-bottom: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .user-avatar {
-            width: 70px;
-            height: 70px;
-            background: var(--primary-light);
-            color: var(--primary-base);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 30px;
-            border: 2px solid var(--accent-light);
-        }
-
-        .user-details h2 {
-            margin: 0;
-            color: var(--primary-base);
-            font-size: 1.4rem;
-        }
-
-        .user-details span {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            display: block;
-            margin-top: 5px;
-        }
-
-        .role-badge {
-            background: var(--accent-light);
-            color: var(--accent-dark);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            text-transform: uppercase;
-        }
-
-        .table-card {
-            background: var(--bg-surface);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            border: 1px solid var(--border-light);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        thead {
-            background-color: var(--primary-base);
-            color: white;
-        }
-
-        th {
-            padding: 18px 20px;
-            text-align: right;
-            font-weight: 600;
-        }
-
-        td {
-            padding: 16px 20px;
-            border-bottom: 1px solid #f1f1f1;
-            color: var(--text-main);
-        }
-
-        tbody tr:hover {
-            background-color: var(--primary-light) !important;
-            transition: 0.2s;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-        }
-
-        .status-pending { background: var(--status-pending-bg); color: var(--status-pending-text); }
-        .status-approved { background: var(--status-approved-bg); color: var(--status-approved-text); }
-        .status-rejected { background: var(--status-rejected-bg); color: var(--status-rejected-text); }
-
-        .btn-add {
-            background: var(--accent-base);
-            color: white;
-            padding: 12px 25px;
-            border-radius: var(--radius-md);
-            text-decoration: none;
-            font-weight: 700;
-            transition: var(--transition-smooth);
-        }
-
-        .btn-add:hover { background: var(--accent-dark); transform: translateY(-2px); }
-
-        #space{
-            height:100px;
-        }
-
-        @media (max-width: 1000px){
-            .main-content {
-            margin-right: 0px;
-            }
-        }
-
-    </style>
+    <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
+    <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
+    <link rel="stylesheet" href="/irb-digital-system/assets/css/irb-select.css">
+    <link rel="stylesheet" href="/irb-digital-system/assets/css/irb-pagination.css">
+    <link rel="stylesheet" href="/irb-digital-system/assets/css/student/student_dashboard.css">
 </head>
+
 <body>
+    <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
-    <div class="main-content">
-        
-        <div class="page-header">
-            <div class="page-title-container">
-                <h1>لوحة التحكم</h1>
-                <i class="fa-solid fa-gauge-high"></i>
+    <div class="content">
+
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <div class="user-avatar-wrapper">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                </div>
+                <div class="user-greeting">
+                    <span class="greeting-subtitle">مرحباً بك مجدداً</span>
+                    <h1 class="greeting-title"><?= htmlspecialchars($userData['full_name'] ?? 'مستخدم') ?></h1>
+                    <div class="user-meta">
+                        <span class="meta-item"><i class="fa-solid fa-envelope"></i>
+                            <?= htmlspecialchars($userData['email'] ?? '') ?></span>
+                        <span class="meta-divider">•</span>
+                        <span class="meta-item"><i class="fa-solid fa-id-badge"></i> بوابة الطلاب</span>
+                    </div>
+                </div>
             </div>
-            <p class="page-subtitle">نظرة عامة على نشاطك ومتابعة سريعة لأحدث طلبات البحث</p>
-        </div>
-
-        <div class="user-profile-section">
-            <div class="user-info">
-                <div class="user-avatar">
-                    <i class="fa-solid fa-user-graduate"></i>
-                </div>
-                <div class="user-details">
-                    <h2><?= htmlspecialchars($userData['full_name']) ?></h2>
-                    <h2><?= htmlspecialchars($userData['email']) ?></h2>
-                    <h2><?= htmlspecialchars($userData['role']) ?></h2>
-                </div>
-            </div>
-            <div style="text-align: left;">
-                                <span class="role-badge">بوابة الطلاب</span>
-
-                <div style="margin-top: 10px;padding: 40px;">
-                    <a href="apply.php" class="btn-add">
-                        <i class="fa fa-plus"></i> تقديم بحث جديد
-                    </a>
-                </div>
+            <div class="welcome-action">
+                <a href="apply.php" class="btn-action" style="padding: 12px 24px; font-size: 1rem;">
+                    <i class="fa-solid fa-plus-circle"></i> تقديم بحث جديد
+                </a>
             </div>
         </div>
 
-        <h3 style="color: var(--primary-base); margin-bottom: 20px;">
-            <i class="fa-solid fa-list-check" style="margin-left: 10px;"></i> طلباتي البحثية الأخيرة
-        </h3>
+        <h2 class="page-title"><i class="fa-solid fa-layer-group"></i> طلباتي البحثية الأخيرة</h2>
+        <p class="page-subtitle">نظرة عامة على نشاطك ومتابعة سريعة لأحدث طلبات البحث</p>
 
-        <div class="table-card">
-            <?php if (!empty($applications)): ?>
-                <table>
+        <div class="toolbar-card">
+            <div class="toolbar-meta">
+                <h3 class="toolbar-title"><i class="fa-solid fa-sliders"></i> البحث والتصفية</h3>
+                <button type="button" id="resetFilters" class="btn-reset"><i class="fa-solid fa-rotate-left"></i> إعادة
+                    ضبط</button>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="searchApplications"><i class="fa-solid fa-magnifying-glass"></i> البحث
+                    السريع</label>
+                <input type="text" id="searchApplications" class="search-input"
+                    placeholder="ابحث برقم الطلب أو العنوان...">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="statusFilter"><i class="fa-solid fa-filter"></i> الحالة</label>
+                <select id="statusFilter" class="filter-select irb-select irb-select--compact">
+                    <option value="all">الكل</option>
+                    <option value="pending">قيد المعالجة</option>
+                    <option value="approved">معتمد</option>
+                    <option value="rejected">مرفوض</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="results-bar">
+            <div class="results-chip"><i class="fa-solid fa-list"></i> <span>إجمالي الطلبات: <strong
+                        id="resultsCount"><?= count($applications) ?></strong></span></div>
+        </div>
+
+        <div class="data-card">
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
-                            <th>رقم الطلب</th>
-                            <th>عنوان البحث</th>
-                            <th>الباحث الرئيسي</th>
-                            <th>المرحلة الحالية</th>
-                            <th>تاريخ التقديم</th>
+                            <th width="15%">رقم الطلب</th>
+                            <th width="35%">عنوان البحث</th>
+                            <th width="20%">الباحث الرئيسي</th>
+                            <th width="15%">المرحلة الحالية</th>
+                            <th width="15%" class="sortable-header">
+                                <button type="button" id="dateSortHeader" class="sortable-button"
+                                    aria-label="ترتيب حسب تاريخ التقديم">
+                                    <span>تاريخ التقديم</span>
+                                    <span class="sort-direction" id="dateSortIcon"><i
+                                            class="fa-solid fa-arrow-down-wide-short"></i></span>
+                                </button>
+                            </th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <?php foreach ($applications as $app): 
-                            $stageKey = $app['current_stage'];
-                            $labelInfo = $stageLabels[$stageKey] ?? ['غير معروف', 'fa-question', 'pending'];
-                            $statusClass = 'status-' . $labelInfo[2];
-                        ?>
+                    <tbody id="applicationsTableBody">
+                        <?php if (empty($applications)): ?>
                             <tr>
-                                <td><b style="color: var(--primary-base);"><?= $app['serial_number'] ?></b></td>
-                                <td style="max-width: 350px; font-weight: 600;"><?= htmlspecialchars($app['title']) ?></td>
-                                <td><?= htmlspecialchars($app['principal_investigator']) ?></td>
-                                <td>
-                                    <span class="status-badge <?= $statusClass ?>">
-                                        <i class="fa <?= $labelInfo[1] ?>"></i>
-                                        <?= $labelInfo[0] ?>
-                                    </span>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-inbox"></i>
+                                        <p class="empty-title">لا توجد طلبات مقدمة</p>
+                                        <p class="empty-desc">ابدأ بتقديم بحث جديد من القائمة العلوية.</p>
+                                    </div>
                                 </td>
-                                <td><?= date('Y-m-d', strtotime($app['created_at'])) ?></td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php else: ?>
+                            <?php foreach ($applications as $app):
+                                $stageKey = $app['current_stage'];
+                                $labelInfo = $stageLabels[$stageKey] ?? ['غير معروف', 'fa-question', 'pending'];
+                                $searchBlob = strtolower($app['serial_number'] . ' ' . $app['title'] . ' ' . $app['principal_investigator']);
+                                ?>
+                                <tr data-search="<?= htmlspecialchars($searchBlob) ?>" data-status="<?= $labelInfo[2] ?>"
+                                    data-date="<?= htmlspecialchars($app['created_at']) ?>">
+                                    <td data-label="رقم الطلب">
+                                        <span class="badge-serial"><?= htmlspecialchars($app['serial_number']) ?></span>
+                                    </td>
+                                    <td data-label="عنوان البحث">
+                                        <div class="app-title-cell"><?= htmlspecialchars($app['title']) ?></div>
+                                    </td>
+                                    <td data-label="الباحث الرئيسي">
+                                        <span
+                                            style="font-weight: 600; color: var(--text-muted);"><?= htmlspecialchars($app['principal_investigator']) ?></span>
+                                    </td>
+                                    <td data-label="المرحلة الحالية">
+                                        <span class="status-badge <?= $labelInfo[2] ?>">
+                                            <i class="fa-solid <?= $labelInfo[1] ?>"></i> <?= $labelInfo[0] ?>
+                                        </span>
+                                    </td>
+                                    <td data-label="تاريخ التقديم">
+                                        <div class="date-cell">
+                                            <span><?= htmlspecialchars(irb_format_arabic_date($app['created_at'])) ?></span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <tr id="noResultsRow" class="no-results">
+                                <td colspan="5">
+                                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                                    <p class="no-results-title">لا توجد نتائج مطابقة</p>
+                                </td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
-            <?php else: ?>
-                <div style="text-align: center; padding: 60px; color: var(--text-muted);">
-                    <i class="fa-solid fa-inbox" style="font-size: 3rem; margin-bottom: 15px;"></i>
-                    <p>لا توجد أي طلبات مقدمة حالياً.</p>
-                </div>
-            <?php endif; ?>
+            </div>
+            <?php irb_render_table_pagination('dashboardPagination'); ?>
         </div>
-        <div id="space"></div>
     </div>
 
+    <script src="/irb-digital-system/assets/js/irb-table-tools.js"></script>
+    <script>
+        (function () {
+            window.IRBTableTools.init({
+                searchInputId: 'searchApplications', statusFilterId: 'statusFilter', resetButtonId: 'resetFilters',
+                sortHeaderId: 'dateSortHeader', sortIconId: 'dateSortIcon',
+                resultsCountId: 'resultsCount', tableBodyId: 'applicationsTableBody', noResultsRowId: 'noResultsRow',
+                paginationContainerId: 'dashboardPagination', pageSize: 10, defaultSort: 'desc',
+            });
+        })();
+    </script>
 </body>
+
 </html>

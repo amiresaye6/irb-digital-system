@@ -11,7 +11,6 @@ class Database
     public function __construct()
     {
         // Load the secret variables
-        // $env = require_once __DIR__ . '/../includes/env.php';
         $env = require __DIR__ . '/../includes/env.php';
 
         $this->host = $env['DB_HOST'];
@@ -24,7 +23,6 @@ class Database
         // $this->pass = DB_PASS;
         // $this->db = DB_NAME;
         // $this->port = DB_PORT;
-           
 
         // Connect using the secure variables
         $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->db, $this->port);

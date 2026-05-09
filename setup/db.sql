@@ -18,6 +18,7 @@ DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS sample_sizes;
 DROP TABLE IF EXISTS applications;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS keywords;
 DROP TABLE IF EXISTS password_resets;
 
 
@@ -380,29 +381,142 @@ INSERT INTO sample_sizes (application_id, sampler_id, calculated_size, sample_am
 (14, 6, 180, 350.00, 'حجم مناسب', '2026-04-23 09:00:00'),
 (15, 7, 300, 500.00, 'تمت الموافقة على الحجم', '2026-04-23 10:00:00');
 
--- 6. Seed Documents
+-- 6. Seed Documents (Mapped to your specific folder structure)
 INSERT INTO documents (application_id, document_type, file_path) VALUES 
-(1, 'protocol', 'uploads/seed/dummy_protocol.pdf'), 
+-- Application 1
+(1, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
 (1, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
-(1, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'), 
+(1, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
 (1, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
 (1, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
-(2, 'protocol', 'uploads/seed/dummy_protocol.pdf'), 
+(1, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(1, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 2
+(2, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(2, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
 (2, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
 (2, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
-(3, 'protocol', 'uploads/seed/dummy_protocol.pdf'), 
+(2, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(2, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(2, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 3
+(3, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(3, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(3, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(3, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(3, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(3, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(3, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 4
 (4, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
-(5, 'protocol', 'uploads/seed/dummy_protocol.pdf'), 
+(4, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(4, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(4, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(4, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(4, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(4, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 5
+(5, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(5, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(5, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(5, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(5, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(5, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(5, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 6
 (6, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(6, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(6, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(6, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(6, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(6, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(6, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 7
 (7, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(7, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(7, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(7, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(7, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(7, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(7, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 8
 (8, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(8, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(8, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(8, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(8, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(8, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(8, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 9
 (9, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(9, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(9, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(9, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(9, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(9, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(9, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 10
 (10, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(10, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(10, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(10, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(10, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(10, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(10, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 11
 (11, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(11, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(11, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(11, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(11, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(11, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(11, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 12
 (12, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(12, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(12, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(12, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(12, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(12, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(12, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 13
 (13, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(13, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(13, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(13, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(13, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(13, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(13, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 14
 (14, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
-(15, 'protocol', 'uploads/seed/dummy_protocol.pdf');
+(14, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(14, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(14, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(14, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(14, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(14, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf'),
+
+-- Application 15
+(15, 'protocol', 'uploads/seed/dummy_protocol.pdf'),
+(15, 'conflict_of_interest', 'uploads/seed/dummy_conflict.pdf'),
+(15, 'irb_checklist', 'uploads/seed/dummy_checklist.pdf'),
+(15, 'pi_consent', 'uploads/seed/dummy_pi_consent.pdf'),
+(15, 'patient_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(15, 'photos_biopsies_consent', 'uploads/seed/dummy_patient_consent.pdf'),
+(15, 'protocol_review_app', 'uploads/seed/dummy_certificate.pdf');
 
 -- 6. Seed Payments
 INSERT INTO payments (application_id, phase, amount, provider, transaction_reference, gateway_transaction_id, status, gateway_response, paid_at, created_at) VALUES 
