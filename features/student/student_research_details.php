@@ -287,7 +287,7 @@ $success_msg = $_GET['success'] ?? null;
                     للقائمة</a>
                 <?php if ($needsMod && !in_array($app['current_stage'], ['approved', 'rejected', 'approved_by_reviewer'])): ?>
                     <a href="update_application.php?id=<?= $app_id ?>" class="btn-primary"><i
-                            class="fa-solid fa-pen-to-square"></i> تحديث البحث</a>
+                            class="fa-solid fa-pen-to-square" style="text-decoration: none;"></i> تحديث البحث</a>
                 <?php endif; ?>
             </div>
         </div>

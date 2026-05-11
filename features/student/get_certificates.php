@@ -136,7 +136,7 @@ $stmt->close();
                                     </td>
                                     <td data-label="الإجراءات">
                                         <a href="/irb-digital-system/features/manager/view_certificate.php?app_id=<?= $cert['application_id'] ?>"
-                                            class="btn-action">
+                                            class="btn-action" style="text-decoration: none;">
                                             <i class="fa-solid fa-eye"></i> عرض
                                         </a>
                                     </td>

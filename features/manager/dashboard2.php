@@ -58,7 +58,7 @@ while ($row = $result->fetch_assoc()) {
         .results-count { margin-right: auto; font-size: 0.82rem; color: var(--text-muted); font-weight: 700; align-self: flex-end; }
 
         /* Table card */
-        .table-card { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 20px; }
+        .table-card { background: var(--bg-surface); padding: 25px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); overflow: visible; margin-bottom: 20px; margin-top: 25px; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: right; }
         thead th { padding: 14px 16px; background: var(--primary-base); color: white; font-weight: 700; font-size: 0.85rem; white-space: nowrap; cursor: pointer; user-select: none; }
@@ -71,6 +71,11 @@ while ($row = $result->fetch_assoc()) {
 
         .serial-badge { background: var(--primary-light); color: var(--primary-base); padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; display: inline-block; }
         .status-approved { background: linear-gradient(135deg,#27ae60,#2ecc71); color: white; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+
+        .sortable-header { user-select: none; }
+        .sortable-button { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 0; }
+        .sortable-button i { font-size: 0.95rem; opacity: 0.9; }
+        .sort-direction { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); }
 
 
 
@@ -87,7 +92,67 @@ while ($row = $result->fetch_assoc()) {
         .page-btn:disabled { opacity: 0.4; cursor: default; }
 
         @media(max-width: 992px) { .content { margin-right: 0; padding: 20px 14px; } }
+
+        /* ── Mobile card layout ── */
+        @media(max-width: 768px) {
+            .toolbar { flex-direction: column; }
+            .toolbar-input { min-width: 100%; }
+
+            table thead { display: none; }
+            table, table tbody, table tr, table td { display: block; width: 100%; box-sizing: border-box; }
+            table tr {
+                background: var(--bg-surface);
+                margin-bottom: 18px;
+                border-radius: var(--radius-lg);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+                border: 1px solid var(--border-light);
+                padding: 18px;
+            }
+            table tr:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); background: var(--bg-surface); }
+            table td {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 13px 0;
+                border-bottom: 1px solid var(--primary-light);
+                gap: 7px;
+            }
+            table td:last-child { border-bottom: none; padding-bottom: 0; }
+            table td:first-child { padding-top: 0; }
+            table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--primary-base);
+                font-size: 0.85rem;
+                border-bottom: 2px solid var(--accent-base);
+                display: inline-block;
+                padding-bottom: 3px;
+            }
+            .serial-badge, .status-approved, .btn-submit { width: fit-content; }
+        }
+
+        .btn-submit { 
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); 
+            color: white; 
+            padding: 8px 16px; 
+            border-radius: var(--radius-md); 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-weight: 800; 
+            font-size: 0.85rem; 
+            text-decoration: none !important;
+            transition: all var(--transition-smooth);
+            border: none;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-submit:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(26,188,156,0.35); 
+            color: white;
+        }
     </style>
+    <link rel="stylesheet" href="../../assets/css/irb-pagination.css">
 </head>
 <body>
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
@@ -120,7 +185,12 @@ while ($row = $result->fetch_assoc()) {
                             <th>الرقم التسلسلي</th>
                             <th>عنوان البحث</th>
                             <th>اسم الباحث</th>
-                            <th onclick="sortTable(3)" style="cursor:pointer">تاريخ التقديم <span class="sort-icon">↕</span></th>
+                            <th class="sortable-header">
+                                <button type="button" onclick="sortTable(3)" class="sortable-button" aria-label="ترتيب حسب تاريخ التقديم">
+                                    <span>تاريخ التقديم</span>
+                                    <span class="sort-direction" id="dateSortIcon"><i class="fa-solid fa-arrow-down-wide-short"></i></span>
+                                </button>
+                            </th>
                             <th>الحالة</th>
                             <th>الإجراء</th>
                         </tr>
@@ -128,12 +198,12 @@ while ($row = $result->fetch_assoc()) {
                     <tbody id="mainTable">
                         <?php foreach ($rows as $row): ?>
                         <tr data-search="<?= strtolower(htmlspecialchars($row['serial_number'] . ' ' . $row['title'] . ' ' . $row['student_name'])) ?>">
-                            <td><span class="serial-badge"><?= htmlspecialchars($row['serial_number']) ?></span></td>
-                            <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?= htmlspecialchars($row['title']) ?></td>
-                            <td><?= htmlspecialchars($row['student_name']) ?></td>
-                            <td><?= irb_format_arabic_date($row['created_at']) ?></td>
-                            <td><span class="status-approved"><i class="fa-solid fa-check-circle"></i> موصى بالموافقة</span></td>
-                            <td>
+                            <td data-label="الرقم التسلسلي"><span class="serial-badge"><?= htmlspecialchars($row['serial_number']) ?></span></td>
+                            <td data-label="عنوان البحث" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?= htmlspecialchars($row['title']) ?></td>
+                            <td data-label="اسم الباحث"><?= htmlspecialchars($row['student_name']) ?></td>
+                            <td data-label="تاريخ التقديم"><?= irb_format_arabic_date($row['created_at']) ?></td>
+                            <td data-label="الحالة"><span class="status-approved"><i class="fa-solid fa-check-circle"></i> موصى بالموافقة</span></td>
+                            <td data-label="الإجراء">
                                 <a href="decision_details.php?id=<?= $row['review_id'] ?>" class="btn-submit">
                                     <i class="fa-solid fa-eye"></i> عرض القرار
                                 </a>
@@ -143,7 +213,7 @@ while ($row = $result->fetch_assoc()) {
                     </tbody>
                 </table>
             </div>
-            <div class="pagination" id="pagination"></div>
+            <div id="pagination"></div>
             <?php endif; ?>
         </div>
     </div>
@@ -157,6 +227,8 @@ while ($row = $result->fetch_assoc()) {
     let currentPage = 1;
     let sortAsc = true, sortCol = -1;
 
+    const toArabicDigits = (value) => String(value).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+
     function allRows() { return tbody ? Array.from(tbody.querySelectorAll('tr[data-search]')) : []; }
 
     function getVisible() {
@@ -167,44 +239,76 @@ while ($row = $result->fetch_assoc()) {
     function render() {
         if (!tbody) return;
         const rows = getVisible();
-        const totalPages = Math.ceil(rows.length / ROWS_PER_PAGE) || 1;
+        const totalItems = rows.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / ROWS_PER_PAGE));
+        
         if (currentPage > totalPages) currentPage = 1;
         const start = (currentPage - 1) * ROWS_PER_PAGE;
-        allRows().forEach(tr => tr.style.display = 'none');
-        rows.forEach((tr, i) => { tr.style.display = (i >= start && i < start + ROWS_PER_PAGE) ? '' : 'none'; });
-        if (count) count.textContent = rows.length + ' بحث';
-        buildPagination(totalPages);
+        
+        allRows().forEach(tr => { tr.style.display = 'none'; });
+        rows.forEach((tr, i) => { 
+            if (i >= start && i < start + ROWS_PER_PAGE) {
+                tr.style.display = '';
+            }
+        });
+        
+        if (count) count.textContent = totalItems + ' بحث';
+        buildPagination(totalItems, totalPages);
     }
 
-    function buildPagination(total) {
+    function buildPagination(totalItems, totalPages) {
         if (!pag) return;
-        pag.innerHTML = '';
-        if (total <= 1) return;
-        const mk = (lbl, page, disabled = false, active = false) => {
-            const b = document.createElement('button');
-            b.className = 'page-btn' + (active ? ' active' : '');
-            b.textContent = lbl; b.disabled = disabled;
-            if (!disabled) b.onclick = () => { currentPage = page; render(); };
-            return b;
-        };
-        pag.append(mk('«', 1, currentPage===1), mk('‹', currentPage-1, currentPage===1));
-        for (let p = Math.max(1,currentPage-2); p <= Math.min(total,currentPage+2); p++)
-            pag.appendChild(mk(p, p, false, p===currentPage));
-        pag.append(mk('›', currentPage+1, currentPage===total), mk('»', total, currentPage===total));
+        if (totalItems === 0) {
+            pag.innerHTML = '';
+            return;
+        }
+
+        const startIndex = toArabicDigits((currentPage - 1) * ROWS_PER_PAGE + 1);
+        const endIndex = toArabicDigits(Math.min(currentPage * ROWS_PER_PAGE, totalItems));
+        const totalLabel = toArabicDigits(totalItems);
+        const currentLabel = toArabicDigits(currentPage);
+        const totalPagesLabel = toArabicDigits(totalPages);
+
+        pag.innerHTML = `
+            <div class="irb-pagination__bar">
+                <div class="irb-pagination__meta">
+                    <span class="irb-pagination__chip">عرض ${startIndex} - ${endIndex} من ${totalLabel}</span>
+                    <span class="irb-pagination__chip irb-pagination__chip--soft">${currentLabel} / ${totalPagesLabel}</span>
+                </div>
+                <div class="irb-pagination__controls">
+                    <button type="button" class="irb-pagination__arrow" data-page="prev" ${currentPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                    <button type="button" class="irb-pagination__arrow" data-page="next" ${currentPage === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+            </div>
+        `;
+
+        pag.querySelectorAll('[data-page]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.page;
+                if (target === 'prev') currentPage = Math.max(1, currentPage - 1);
+                else if (target === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+                render();
+            });
+        });
     }
 
     function sortTable(col) {
         if (!tbody) return;
-        if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = true; }
-        const rows = allRows();
-        rows.sort((a, b) => {
+        if(sortCol===col) sortAsc=!sortAsc; else { sortCol=col; sortAsc=true; }
+        
+        const icon = document.getElementById('dateSortIcon');
+        if (icon && col === 3) {
+            icon.innerHTML = sortAsc ? '<i class="fa-solid fa-arrow-up-wide-short"></i>' : '<i class="fa-solid fa-arrow-down-wide-short"></i>';
+        }
+
+        const rows=allRows();
+        rows.sort((a,b)=>{ 
             const av = a.cells[col]?.textContent.trim() || '';
             const bv = b.cells[col]?.textContent.trim() || '';
             return sortAsc ? av.localeCompare(bv, 'ar') : bv.localeCompare(av, 'ar');
         });
-        rows.forEach(r => tbody.appendChild(r));
-        currentPage = 1;
-        render();
+        rows.forEach(r=>tbody.appendChild(r));
+        currentPage=1; render();
     }
 
     if (search) search.addEventListener('input', () => { currentPage = 1; render(); });

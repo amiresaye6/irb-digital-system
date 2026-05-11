@@ -330,7 +330,7 @@ body {
 
 /* Action Button */
 .btn-action {
-    background: var(--accent-base);
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
     color: white;
     border: none;
     padding: 8px 16px;
@@ -348,9 +348,8 @@ body {
 }
 
 .btn-action:hover {
-    background: var(--accent-dark);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+     transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 /* Empty States */

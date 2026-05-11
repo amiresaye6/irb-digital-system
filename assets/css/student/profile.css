@@ -150,25 +150,25 @@ body {
 }
 
 .btn-action {
-    background: var(--accent-base);
-    color: #fff;
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    color: white;
+    border: none;
     padding: 12px 24px;
     border-radius: var(--radius-md);
-    border: none;
-    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
     font-size: 0.95rem;
+    transition: all var(--transition-smooth);
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    transition: var(--transition-smooth);
-    box-shadow: 0 4px 15px rgba(26, 188, 156, 0.25);
-    cursor: pointer;
-    font-family: inherit;
+
 }
 
 .btn-action:hover {
-    background: var(--accent-dark);
     transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 /* =========================================
@@ -432,19 +432,19 @@ body {
 
 .btn-save {
     flex: 2;
-    background: var(--accent-base);
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
     color: white;
     border: none;
     padding: 12px;
     border-radius: 10px;
     font-weight: 800;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--transition-smooth);
 }
 
 .btn-save:hover {
-    background: var(--accent-dark);
     transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 .btn-cancel {

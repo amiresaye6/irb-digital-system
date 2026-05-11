@@ -1,15 +1,17 @@
 <?php
 $currentSidebarPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
 
-function irb_sidebar_is_active($paths)
-{
-    global $currentSidebarPath;
-    foreach ((array) $paths as $path) {
-        if ($currentSidebarPath === $path) {
-            return true;
+if (!function_exists('irb_sidebar_is_active')) {
+    function irb_sidebar_is_active($paths)
+    {
+        global $currentSidebarPath;
+        foreach ((array) $paths as $path) {
+            if ($currentSidebarPath === $path) {
+                return true;
+            }
         }
+        return false;
     }
-    return false;
 }
 
 if (session_status() === PHP_SESSION_NONE) {

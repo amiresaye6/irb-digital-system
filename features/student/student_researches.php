@@ -142,7 +142,7 @@ $stageLabels = [
                                     <td data-label="الحالة"><span class="status-badge <?= $stage[2] ?>"><i
                                                 class="fa-solid <?= $stage[1] ?>"></i> <?= $stage[0] ?></span></td>
                                     <td data-label="الإجراءات"><a href="student_research_details.php?id=<?= $app['id'] ?>"
-                                            class="btn-action"><i class="fa-solid fa-eye"></i> عرض التفاصيل</a></td>
+                                            class="btn-action" style="text-decoration: none;"><i class="fa-solid fa-eye"></i> عرض التفاصيل</a></td>
                                 </tr>
                             <?php endforeach; ?>
                             <tr id="noResultsRow" class="no-results">

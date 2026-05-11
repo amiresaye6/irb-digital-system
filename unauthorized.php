@@ -79,23 +79,23 @@ if (isset($_SESSION['role'])) {
             line-height: 1.6;
         }
 
-        .btn-home {
-            background: var(--primary-base);
+        .btn-irb-error-action {
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             text-decoration: none;
             padding: 12px 24px;
             border-radius: var(--radius-md);
-            font-weight: 700;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             transition: var(--transition-smooth);
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.2);
         }
 
-        .btn-home:hover {
-            background: var(--primary-dark);
+        .btn-irb-error-action:hover {
             transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
         @keyframes pulse {
@@ -122,10 +122,10 @@ if (isset($_SESSION['role'])) {
             الخاصة بك أو تسجيل الدخول بحساب يمتلك الصلاحيات المطلوبة.</p>
 
         <?php if (isset($_SESSION['user_id'])): ?>
-            <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-home"><i class="fa-solid fa-gauge"></i> العودة
+            <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-irb-error-action"><i class="fa-solid fa-gauge"></i> العودة
                 للوحة التحكم</a>
         <?php else: ?>
-            <a href="/irb-digital-system/features/auth/login.php" class="btn-home"><i
+            <a href="/irb-digital-system/features/auth/login.php" class="btn-irb-error-action"><i
                     class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</a>
         <?php endif; ?>
     </div>

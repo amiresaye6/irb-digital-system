@@ -93,8 +93,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             margin-bottom: 35px; 
             line-height: 1.7;
         }
-        .btn-home { 
-            background: var(--primary-base); 
+        .btn-irb-error-action { 
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); 
             color: white; 
             text-decoration: none; 
             padding: 14px 28px; 
@@ -107,10 +107,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             transition: var(--transition-smooth); 
             box-shadow: 0 4px 15px rgba(44, 62, 80, 0.2);
         }
-        .btn-home:hover { 
-            background: var(--primary-dark); 
+        .btn-irb-error-action:hover { 
             transform: translateY(-3px); 
-            box-shadow: 0 8px 25px rgba(44, 62, 80, 0.3); 
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35); 
         }
         @keyframes float {
             0% { transform: translateY(0px); }
@@ -126,7 +125,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             <h1 class="error-title">الصفحة غير موجودة!</h1>
             <p class="error-desc">عذراً، يبدو أنك ضللت الطريق. الصفحة التي تبحث عنها قد تم نقلها، أو حذفها، أو ربما لم تكن موجودة من الأساس.</p>
             
-            <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-home">
+            <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-irb-error-action">
                 <i class="fa-solid <?= isset($_SESSION['user_id']) ? 'fa-gauge' : 'fa-house' ?>"></i> 
                 <?= isset($_SESSION['user_id']) ? 'العودة للوحة التحكم' : 'العودة للرئيسية' ?>
             </a>

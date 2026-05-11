@@ -287,25 +287,25 @@ body {
 }
 
 .btn-action {
-    background: var(--accent-base);
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
     color: white;
-    text-decoration: none;
-    padding: 8px 16px;
+    border: none;
+    padding: 12px 24px;
     border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    transition: all var(--transition-smooth);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    transition: all var(--transition-smooth);
-    box-shadow: var(--shadow-sm);
-    font-size: 0.85rem;
-    white-space: nowrap;
+    gap: 8px;
+
 }
 
 .btn-action:hover {
-    background: var(--accent-dark);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 .date-cell {

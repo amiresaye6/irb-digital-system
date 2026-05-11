@@ -36,9 +36,8 @@ $unreadCount = $appObj->getUnreadNotificationCount($student_id);
 
         .notif-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
         .notif-count{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--primary-light);color:var(--primary-base);font-weight:700;font-size:0.88rem}
-        .notif-count .badge{background:var(--accent-base);color:white;padding:2px 8px;border-radius:999px;font-size:0.8rem;font-weight:800}
-        .btn-mark-all{background:var(--primary-base);color:white;border:none;padding:9px 18px;border-radius:var(--radius-md);font-family:inherit;font-weight:700;font-size:0.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all var(--transition-smooth)}
-        .btn-mark-all:hover{background:var(--accent-base);transform:translateY(-2px)}
+        .btn-mark-all{background: linear-gradient(135deg, var(--primary-base), var(--accent-base));color:white;border:none;padding:9px 18px;border-radius:var(--radius-md);font-family:inherit;font-weight:700;font-size:0.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all var(--transition-smooth);text-decoration:none !important}
+        .btn-mark-all:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(26,188,156,0.35)}
 
         .notif-list{display:flex;flex-direction:column;gap:12px}
         .notif-card{background:var(--bg-surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:18px 20px;display:flex;gap:14px;transition:all var(--transition-smooth);text-decoration:none;color:inherit;cursor:pointer}

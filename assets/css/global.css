@@ -75,6 +75,7 @@
     background: var(--btn-primary-gradient) !important;
     border-color: transparent !important;
     color: #fff !important;
+    text-decoration: none !important;
     transition: transform 0.25s, box-shadow 0.25s;
 }
 

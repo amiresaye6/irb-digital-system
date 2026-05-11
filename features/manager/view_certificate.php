@@ -37,7 +37,8 @@ if (isset($_GET['app_id'])) {
     <meta charset="UTF-8">
     <title>شهادة اعتماد IRB - <?= $cert['serial_number'] ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../../assets/css/global.css">
     <style>
         @page {
             size: A4;
@@ -134,11 +135,21 @@ if (isset($_GET['app_id'])) {
 
         .no-print { text-align: center; margin: 20px; }
         .btn-download { 
-            background: #27ae60; color: white; padding: 12px 25px; 
-            border: none; border-radius: 5px; cursor: pointer; font-size: 16px; 
-            transition: 0.3s;
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
-        .btn-download:hover { background: #219150; }
+        .btn-download:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35); }
 
         @media print {
             body { background: none; }

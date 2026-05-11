@@ -1,401 +1,575 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); }
-require_once __DIR__ . '/../../init.php';
-require_once __DIR__ . '/../../includes/irb_helpers.php';
+require_once __DIR__ . "/../../init.php";
+require_once __DIR__ . "/../../includes/irb_helpers.php";
+require_once __DIR__ . "/../../classes/Database.php";
 require_once __DIR__ . "/../../classes/Auth.php";
-Auth::checkRole(['manager', 'super_admin', 'admin']);
-$is_super_admin = ($_SESSION['role'] === 'super_admin');
-$can_manage     = in_array($_SESSION['role'], ['admin', 'super_admin']);
+require_once __DIR__ . "/../../includes/pagination.php";
+
+Auth::checkRole(['admin', 'super_admin', 'manager']);
 
 $db = new Database();
+$conn = $db->getconn();
 
-// Fetch ALL users in one query — unified table
-$sql      = "SELECT id, full_name, email, role, is_active, national_id, phone_number, created_at FROM users ORDER BY is_active ASC, created_at DESC";
-$allUsers = $db->getconn()->query($sql)->fetch_all(MYSQLI_ASSOC);
+// Flash messages
+$flashError = $_SESSION['error'] ?? '';
+$flashSuccess = $_SESSION['success'] ?? '';
+unset($_SESSION['error'], $_SESSION['success']);
+
+// Fetch all users
+$query = "SELECT id, full_name, email, role, is_active, national_id, phone_number, created_at FROM users ORDER BY created_at DESC";
+$result = $conn->query($query);
+$allUsers = [];
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $allUsers[] = $row;
+    }
+}
 
 $roleTranslations = [
-    'admin'          => 'مدير النظام',
-    'manager'        => 'مدير اللجنة',
-    'reviewer'       => 'مُراجع',
-    'sample_officer' => 'مسؤول عينات',
-    'student'        => 'باحث / طالب',
-    'super_admin'    => 'مدير عام',
+    'admin'          => 'مسؤول نظام',
+    'super_admin'    => 'مشرف عام',
+    'manager'        => 'مدير',
+    'reviewer'       => 'مراجع',
+    'sample_officer' => 'ضابط عينات',
+    'student'        => 'باحث'
 ];
 
 $roleColors = [
-    'admin'          => '#2c3e50',
-    'manager'        => '#8e44ad',
-    'reviewer'       => '#1abc9c',
-    'sample_officer' => '#e67e22',
-    'student'        => '#2980b9',
-    'super_admin'    => '#c0392b',
+    'super_admin'    => '#1abc9c',
+    'admin'          => '#1abc9c',
+    'manager'        => '#3498db',
+    'reviewer'       => '#f1c40f',
+    'sample_officer' => '#9b59b6',
+    'student'        => '#7f8c8d'
 ];
 
-$flashSuccess = $_SESSION['manage_success'] ?? null;
-$flashError   = $_SESSION['manage_error']   ?? null;
-unset($_SESSION['manage_success'], $_SESSION['manage_error']);
+// Defensive role check
+$can_manage = Auth::hasRole(['super_admin', 'admin', 'manager']);
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إدارة المستخدمين | IRB System</title>
+    <title>إدارة المستخدمين | IRB Digital System</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <link rel="stylesheet" href="/irb-digital-system/includes/style.css">
     <link rel="stylesheet" href="/irb-digital-system/assets/css/global.css">
+    <link rel="stylesheet" href="/irb-digital-system/assets/css/irb-select.css">
     <link rel="stylesheet" href="/irb-digital-system/assets/css/irb-pagination.css">
+    
     <style>
         body { background: var(--bg-page); }
-        .content { margin-right: 260px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; }
-        .content > * { width: 100%; max-width: 1200px; }
+        
+        .content {
+            margin-right: 260px;
+            min-height: 100vh;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-        /* Page header */
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 14px; }
-        .page-title { color: var(--primary-base); font-weight: 800; font-size: 1.55rem; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .content > * { 
+            width: 100%; 
+            max-width: 1120px; /* Matched assign_reviewers.php */
+        }
+
+        .page-title {
+            color: var(--primary-base);
+            margin-bottom: 8px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+        }
+
         .page-title i { color: var(--accent-base); }
-        .btn-add { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 7px; transition: 0.2s; }
-        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
 
-        /* Flash messages */
-        .flash { padding: 12px 18px; border-radius: var(--radius-md); font-weight: 700; font-size: 0.9rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease; }
-        .flash-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .flash-error   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .page-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
 
-        /* Toolbar */
-        .toolbar { background: linear-gradient(180deg, rgba(44,62,80,0.04) 0%, #fff 100%); border: 1px solid rgba(189,195,199,0.6); border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
-        .toolbar-group { display: flex; flex-direction: column; gap: 5px; }
-        .toolbar-label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); }
-        .toolbar-input { border: 1.5px solid rgba(189,195,199,0.9); border-radius: 10px; padding: 9px 14px; font-family: inherit; font-weight: 600; font-size: 0.9rem; background: #fff; min-width: 200px; transition: border-color 0.2s; }
-        .toolbar-input:focus { outline: none; border-color: var(--accent-base); }
-        .results-count { margin-right: auto; font-size: 0.82rem; color: var(--text-muted); font-weight: 700; align-self: flex-end; }
+        .toolbar-card {
+            background: linear-gradient(180deg, rgba(44, 62, 80, 0.04) 0%, rgba(255, 255, 255, 0.92) 100%);
+            border: 1px solid rgba(189, 195, 199, 0.6);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 15px 18px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(150px, 0.6fr) minmax(150px, 0.6fr);
+            gap: 15px;
+            align-items: end;
+        }
 
-        /* Table card */
-        .data-card { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 24px; padding: 25px; }
-        .table-wrap { overflow-x: auto; border-radius: var(--radius-md); }
+        .toolbar-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 5px;
+            grid-column: 1 / -1;
+        }
+
+        .toolbar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-base);
+            font-weight: 800;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .btn-add-user-creative {
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+            color: white !important;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 800;
+            display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 5px 15px rgba(26, 188, 156, 0.2);
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .btn-add-user-creative:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26, 188, 156, 0.3); }
+
+        .btn-reset {
+            border: 1.5px solid var(--border-light);
+            background: #fff;
+            color: var(--primary-base);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            font-size: 0.88rem;
+        }
+        .btn-reset:hover { background: var(--primary-light); border-color: var(--primary-base); transform: translateY(-1px); }
+
+        .filter-group { display: flex; flex-direction: column; gap: 6px; }
+        .filter-label { font-size: 0.8rem; font-weight: 800; color: var(--primary-base); display: flex; align-items: center; gap: 6px; }
+
+        .search-input {
+            width: 100%; border: 1.5px solid rgba(189, 195, 199, 0.9); border-radius: 10px;
+            padding: 10px 40px 10px 12px; font-family: inherit; font-size: 0.9rem; font-weight: 600;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat right 12px center;
+        }
+        .search-input:focus { outline: none; border-color: var(--accent-base); box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.12); }
+
+        .results-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .results-chip {
+            display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+            border-radius: 999px; background: var(--primary-light); color: var(--primary-base);
+            font-weight: 700; font-size: 0.85rem;
+        }
+
+        .data-card { 
+            background: var(--bg-surface); 
+            padding: 25px; 
+            border-radius: var(--radius-lg); 
+            box-shadow: var(--shadow-md); 
+            border: 1px solid var(--border-light); 
+            margin-top: 15px; 
+            overflow: visible;
+        }
+        .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
         .data-table { width: 100%; border-collapse: collapse; text-align: right; font-size: 0.95rem; }
-        .data-table th { padding: 14px 16px; background: var(--primary-base); color: white; font-weight: 800; font-size: 0.88rem; white-space: nowrap; border-bottom: 2px solid var(--primary-dark); }
-        .data-table td { padding: 14px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
-        .data-table tr:hover td { background-color: var(--primary-light); }
-        .data-table tbody tr:last-child td { border-bottom: none; }
-        .td-name strong { font-size: 0.95rem; font-weight: 800; }
-        .td-name small { color: var(--text-muted); font-size: 0.8rem; }
-        .td-contact small { display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; }
+        .data-table th { padding: 14px 12px; background: var(--primary-base); color: white; font-weight: 800; font-size: 0.9rem; border-bottom: 2px solid var(--primary-base); white-space: nowrap; }
+        .data-table td { padding: 14px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; word-wrap: break-word; overflow-wrap: break-word; }
+        .data-table tr:hover { background: var(--primary-light); }
 
-        /* Role badge */
-        .role-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: white; }
+        .sortable-button { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 0; }
+        .sort-direction { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); }
 
-        /* Status badge */
-        .status-active   { background: linear-gradient(135deg,#27ae60,#2ecc71); color: white; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
-        .status-pending  { background: linear-gradient(135deg,#f39c12,#e67e22); color: white; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
-        .status-inactive { background: linear-gradient(135deg,#95a5a6,#7f8c8d); color: white; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+        .user-info-block { display: flex; flex-direction: column; gap: 4px; }
+        .user-info-block strong { color: var(--text-main); font-size: 1rem; font-weight: 700; }
+        .user-info-block span { color: var(--text-muted); font-size: 0.88rem; font-weight: 600; display:flex; align-items:center; gap:6px; }
 
-        /* Action buttons */
-        .actions-cell { display: flex; gap: 7px; flex-wrap: wrap; }
-        .btn-act { padding: 6px 13px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s; border: none; cursor: pointer; font-family: inherit; }
-        .btn-activate   { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; }
-        .btn-reject     { background: #e74c3c; color: white; }
-        .btn-deactivate { background: #f39c12; color: white; }
-        .btn-act:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
+        .role-badge { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 700; color: white; display: inline-block; white-space: nowrap; }
 
-        /* Empty state */
-        .empty-row td { text-align: center; padding: 40px; color: var(--text-muted); font-weight: 700; }
+        /* Status Toggle */
+        .status-toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .status-toggle input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent-base); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .toggle-container { display: flex; align-items: center; gap: 8px; }
+        .toggle-text { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
 
-        /* Pagination is handled globally by table-tools.css */
+        .actions-stack { display: flex; gap: 8px; align-items: center; }
+        .btn-mini { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; border: none; cursor: pointer; transition: 0.2s; background: #f1f5f9; color: var(--text-muted); }
+        .btn-mini-edit { background: #e0f2fe; color: #0ea5e9; }
+        .btn-mini-edit:hover { background: #0ea5e9; color: white; transform: translateY(-2px); }
+        .btn-mini-delete { background: #fee2e2; color: #ef4444; }
+        .btn-mini-delete:hover { background: #ef4444; color: white; transform: translateY(-2px); }
 
-        /* Empty state */
-        .no-results-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
-        .no-results-state i { font-size: 3rem; opacity: 0.4; color: var(--border-dark); margin-bottom: 12px; }
+        .row-hidden { display: none; }
+        .no-results { display: none; text-align: center; padding: 40px; color: var(--text-muted); }
 
-        /* Mobile card layout */
-        @media(max-width: 992px) { .content { margin-right: 0; } }
-        @media(max-width: 768px) {
-            .toolbar { flex-direction: column; }
-            .toolbar-input { min-width: 100%; }
+        @media (max-width: 1000px) {
+            .content { margin-right: 0; padding: 20px 14px; }
+            .toolbar-card { grid-template-columns: 1fr; }
+            .btn-reset { width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 768px) {
             .data-table thead { display: none; }
             .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; box-sizing: border-box; }
-            .data-table tr { background: var(--bg-surface); margin-bottom: 18px; border-radius: var(--radius-lg); box-shadow: 0 5px 15px rgba(0,0,0,0.06); border: 1px solid var(--border-light); padding: 18px; transition: transform 0.2s; }
-            .data-table tr:hover td { background: transparent; }
-            .data-table tr:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
-            .data-table td { display: flex; flex-direction: column; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--primary-light); gap: 7px; }
+            .data-table tr { background: var(--bg-surface); margin-bottom: 18px; border-radius: var(--radius-lg); box-shadow: 0 5px 15px rgba(0,0,0,0.06); border: 1px solid var(--border-light); padding: 18px; }
+            .data-table td { display: flex; flex-direction: column; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid var(--primary-light); gap: 8px; }
             .data-table td:last-child { border-bottom: none; padding-bottom: 0; }
             .data-table td:first-child { padding-top: 0; }
-            .data-table td::before { content: attr(data-label); font-weight: 800; color: var(--primary-base); font-size: 0.88rem; border-bottom: 2px solid var(--accent-base); display: inline-block; padding-bottom: 3px; }
-            .role-badge, .status-active, .status-pending, .status-inactive, .btn-act { width: fit-content; align-self: flex-start; }
-            .actions-cell { flex-direction: row; flex-wrap: wrap; }
+            .data-table td::before { content: attr(data-label); font-weight: 800; color: var(--primary-base); font-size: 0.9rem; border-bottom: 2px solid var(--accent-base); display: inline-block; padding-bottom: 3px; }
         }
-        @media(max-width: 640px) { .toolbar { flex-direction: column; } .toolbar-input { min-width: 100%; } }
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9999; }
-        .modal-overlay.open { display: flex; }
-        .modal-box { background: white; border-radius: 16px; padding: 32px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.25); animation: scaleUp 0.25s ease; }
-        @keyframes scaleUp { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .modal-icon { font-size: 3rem; margin-bottom: 14px; }
-        .modal-box h3 { color: var(--primary-dark); font-size: 1.15rem; margin-bottom: 8px; }
-        .modal-box p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; }
-        .modal-actions { display: flex; gap: 10px; justify-content: center; }
-        .modal-confirm, .modal-cancel { flex: 1; padding: 12px; border-radius: 9px; font-weight: 700; font-size: 0.9rem; border: none; cursor: pointer; font-family: inherit; transition: 0.2s; text-decoration: none; display: flex; align-items: center; justify-content: center; }
-        .modal-confirm { background: #e74c3c; color: white; }
-        .modal-confirm.green { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); }
-        .modal-confirm.green:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
-        .modal-confirm.amber { background: #f39c12; }
-        .modal-confirm:hover { opacity: 0.85; }
-        .modal-cancel { background: #f1f2f6; color: #2d3436; }
-        .modal-cancel:hover { background: #dfe4ea; }
-
-        @media(max-width: 992px) { .content { margin-right: 0; } }
-        @media(max-width: 640px) { .toolbar { flex-direction: column; } .toolbar-input { min-width: 100%; } }
     </style>
 </head>
 <body>
-    <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
-
-    <!-- Confirmation Modal -->
-    <div class="modal-overlay" id="confirmModal">
-        <div class="modal-box">
-            <div class="modal-icon" id="modalIcon">❓</div>
-            <h3 id="modalTitle">تأكيد الإجراء</h3>
-            <p id="modalMsg">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
-            <div class="modal-actions">
-                <button class="modal-cancel" onclick="closeModal()">إلغاء</button>
-                <a href="#" id="modalConfirmBtn" class="modal-confirm">تأكيد</a>
-            </div>
-        </div>
-    </div>
+    <?php include __DIR__ . "/../../includes/sidebar.php"; ?>
 
     <div class="content">
-        <div class="page-header">
-            <h2 class="page-title"><i class="fa-solid fa-users-gear"></i> إدارة المستخدمين</h2>
-            <?php if ($can_manage && !$is_super_admin): ?>
-                <a href="add_user.php" class="btn-add"><i class="fa-solid fa-user-plus"></i> إضافة مستخدم</a>
-            <?php endif; ?>
+        <h2 class="page-title"><i class="fa-solid fa-users-gear"></i> إدارة المستخدمين</h2>
+        <p class="page-subtitle">تحكم في صلاحيات الوصول، إدارة الحسابات، ومراقبة نشاط المستخدمين داخل النظام.</p>
+
+        <div class="toolbar-card">
+            <div class="toolbar-meta">
+                <h3 class="toolbar-title"><i class="fa-solid fa-sliders"></i> أدوات التصفية والبحث</h3>
+                <?php if ($can_manage): ?>
+                <a href="add_user.php" class="btn-add-user-creative">
+                    <i class="fa-solid fa-plus"></i> إضافة مستخدم جديد
+                </a>
+                <?php endif; ?>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label"><i class="fa-solid fa-magnifying-glass"></i> البحث السريع</label>
+                <input type="text" id="userSearch" class="search-input" placeholder="بحث بالاسم، البريد، الرقم القومي...">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label"><i class="fa-solid fa-user-tag"></i> نوع الحساب</label>
+                <select id="roleFilter" class="irb-select irb-select--compact">
+                    <option value="all">الكل</option>
+                    <?php foreach ($roleTranslations as $key => $val): ?>
+                        <option value="<?= htmlspecialchars($key) ?>"><?= htmlspecialchars($val) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label"><i class="fa-solid fa-shield-halved"></i> حالة الحساب</label>
+                <select id="activeFilter" class="irb-select irb-select--compact">
+                    <option value="all">الكل</option>
+                    <option value="active">نشط</option>
+                    <option value="inactive">معطل</option>
+                </select>
+            </div>
         </div>
 
-        <?php if ($flashSuccess): ?>
-            <div class="flash flash-success"><i class="fa-solid fa-circle-check"></i> <?= htmlspecialchars($flashSuccess) ?></div>
-        <?php endif; ?>
+        <div class="results-bar">
+            <div class="results-chip">
+                <i class="fa-solid fa-list-ol"></i>
+                <span>إجمالي المستخدمين: <strong id="resultsCount"><?= count($allUsers) ?></strong></span>
+            </div>
+            <button type="button" id="resetFilters" class="btn-reset">
+                <i class="fa-solid fa-rotate-left"></i> إعادة ضبط الفلاتر
+            </button>
+        </div>
+
         <?php if ($flashError): ?>
-            <div class="flash flash-error"><i class="fa-solid fa-circle-xmark"></i> <?= htmlspecialchars($flashError) ?></div>
+            <div class="alert alert-danger" style="margin-bottom: 15px; border-radius: 12px; background: #fee2e2; color: #b91c1c; padding: 15px; border: 1px solid #fecaca; display:flex; align-items:center; gap:10px; font-weight:700;">
+                <i class="fa-solid fa-triangle-exclamation"></i> <?= htmlspecialchars($flashError) ?>
+            </div>
+        <?php endif; ?>
+        <?php if ($flashSuccess): ?>
+            <div class="alert alert-success" style="margin-bottom: 15px; border-radius: 12px; background: #dcfce7; color: #15803d; padding: 15px; border: 1px solid #bbf7d0; display:flex; align-items:center; gap:10px; font-weight:700;">
+                <i class="fa-solid fa-circle-check"></i> <?= htmlspecialchars($flashSuccess) ?>
+            </div>
         <?php endif; ?>
 
-        <!-- Toolbar -->
-        <div class="toolbar">
-            <div class="toolbar-group" style="flex:1">
-                <span class="toolbar-label">بحث</span>
-                <input type="text" id="searchInput" class="toolbar-input" placeholder="بحث بالاسم، البريد، الرقم القومي...">
-            </div>
-            <div class="toolbar-group">
-                <span class="toolbar-label">نوع الحساب</span>
-                <select id="roleFilter" class="toolbar-input">
-                    <option value="">الكل</option>
-                    <option value="student">باحث / طالب</option>
-                    <option value="reviewer">مُراجع</option>
-                    <option value="manager">مدير اللجنة</option>
-                    <option value="admin">مدير النظام</option>
-                    <option value="super_admin">مدير عام</option>
-                    <option value="sample_officer">مسؤول عينات</option>
-                </select>
-            </div>
-            <div class="toolbar-group">
-                <span class="toolbar-label">الحالة</span>
-                <select id="statusFilter" class="toolbar-input">
-                    <option value="">الكل</option>
-                    <option value="1">نشط</option>
-                    <option value="0">بانتظار التفعيل / موقوف</option>
-                </select>
-            </div>
-            <span class="results-count" id="resultsCount"><?= count($allUsers) ?> مستخدم</span>
-        </div>
-
-        <!-- Unified Table -->
         <div class="data-card">
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>المستخدم</th>
-                            <th>بيانات التواصل</th>
-                            <th>الصلاحية</th>
-                            <th>الحالة</th>
-                            <th>تاريخ الانضمام</th>
-                            <?php if ($can_manage): ?><th>الإجراءات</th><?php endif; ?>
+                            <th width="25%">المستخدم</th>
+                            <th width="25%">بيانات التواصل</th>
+                            <th width="15%">الصلاحية</th>
+                            <th width="15%" class="sortable-header">
+                                <button type="button" id="dateSortHeader" class="sortable-button">
+                                    <span>تاريخ الانضمام</span>
+                                    <span class="sort-direction" id="dateSortIcon"><i class="fa-solid fa-arrow-up-wide-short"></i></span>
+                                </button>
+                            </th>
+                            <th width="10%">الحالة</th>
+                            <?php if ($can_manage): ?><th width="10%">الإجراءات</th><?php endif; ?>
                         </tr>
                     </thead>
-                    <tbody id="usersTable">
+                    <tbody id="usersTableBody">
                         <?php if (empty($allUsers)): ?>
-                            <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);font-weight:700;">لا يوجد مستخدمون</td></tr>
-                        <?php else: ?>
-                            <?php foreach ($allUsers as $u):
-                                $roleColor = $roleColors[$u['role']] ?? '#7f8c8d';
-                                $isActive  = (int)$u['is_active'];
-                                $statusClass = $isActive ? 'status-active' : 'status-pending';
-                                $statusText  = $isActive ? 'نشط' : 'بانتظار التفعيل';
-                                $statusIcon  = $isActive ? 'fa-circle-check' : 'fa-clock';
-                            ?>
-                            <tr
-                                data-search="<?= strtolower(htmlspecialchars($u['full_name'] . ' ' . $u['email'] . ' ' . $u['national_id'])) ?>"
-                                data-role="<?= $u['role'] ?>"
-                                data-status="<?= $isActive ?>">
-                                <td class="td-name" data-label="المستخدم">
-                                    <strong><?= htmlspecialchars($u['full_name']) ?></strong>
-                                    <small><?= htmlspecialchars($u['email']) ?></small>
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state" style="text-align:center; padding: 40px 20px; color: var(--text-muted);">
+                                        <i class="fa-solid fa-users-slash" style="font-size:3rem; opacity:0.3; margin-bottom:12px;"></i>
+                                        <p style="font-weight:700; font-size:1.05rem;">لا يوجد مستخدمين مسجلين حالياً.</p>
+                                    </div>
                                 </td>
-                                <td class="td-contact" data-label="بيانات التواصل">
-                                    <small>الرقم القومي: <?= htmlspecialchars($u['national_id'] ?: '—') ?></small>
-                                    <small>الهاتف: <?= htmlspecialchars($u['phone_number'] ?: '—') ?></small>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($allUsers as $u): 
+                                $isActive = (bool)$u['is_active'];
+                                $searchBlob = strtolower(trim($u['full_name'] . ' ' . $u['email'] . ' ' . ($u['national_id'] ?? '') . ' ' . ($u['phone_number'] ?? '')));
+                            ?>
+                            <tr data-search="<?= htmlspecialchars($searchBlob) ?>" 
+                                data-role="<?= htmlspecialchars($u['role']) ?>"
+                                data-active="<?= $isActive ? 'active' : 'inactive' ?>"
+                                data-date="<?= htmlspecialchars($u['created_at']) ?>">
+                                <td data-label="المستخدم">
+                                    <div class="user-info-block">
+                                        <strong><?= htmlspecialchars($u['full_name']) ?></strong>
+                                        <span><i class="fa-regular fa-envelope"></i> <?= htmlspecialchars($u['email']) ?></span>
+                                    </div>
+                                </td>
+                                <td data-label="بيانات التواصل">
+                                    <div class="user-info-block">
+                                        <span>هوية: <?= htmlspecialchars($u['national_id'] ?: '---') ?></span>
+                                        <span>هاتف: <span dir="ltr"><?= htmlspecialchars($u['phone_number'] ?: '---') ?></span></span>
+                                    </div>
                                 </td>
                                 <td data-label="الصلاحية">
-                                    <span class="role-badge" style="background:<?= $roleColor ?>">
+                                    <span class="role-badge" style="background:<?= $roleColors[$u['role']] ?? '#94a3b8' ?>">
                                         <?= $roleTranslations[$u['role']] ?? $u['role'] ?>
                                     </span>
                                 </td>
-                                <td data-label="الحالة">
-                                    <span class="<?= $statusClass ?>">
-                                        <i class="fa-solid <?= $statusIcon ?>"></i> <?= $statusText ?>
-                                    </span>
+                                <td data-label="تاريخ الانضمام">
+                                    <div style="color:var(--text-main); font-weight:700;"><?= date('Y/m/d', strtotime($u['created_at'])) ?></div>
                                 </td>
-                                <td data-label="تاريخ الانضمام"><?= date('Y/m/d', strtotime($u['created_at'])) ?></td>
+                                <td data-label="الحالة">
+                                    <?php if ($u['id'] !== (int)$_SESSION['user_id'] && $u['role'] !== 'super_admin'): ?>
+                                        <div class="toggle-container">
+                                            <label class="status-toggle">
+                                                <input type="checkbox" <?= $isActive ? 'checked' : '' ?> 
+                                                       onchange="toggleUserStatus(<?= $u['id'] ?>, this.checked, '<?= addslashes(htmlspecialchars($u['full_name'])) ?>')">
+                                                <span class="slider"></span>
+                                            </label>
+                                            <span class="toggle-text"><?= $isActive ? 'نشط' : 'معطل' ?></span>
+                                        </div>
+                                    <?php else: ?>
+                                        <span class="role-badge" style="background:#e2e8f0; color:#475569; font-size:0.7rem;">حساب أساسي</span>
+                                    <?php endif; ?>
+                                </td>
                                 <?php if ($can_manage): ?>
                                 <td data-label="الإجراءات">
-                                    <div class="actions-cell">
-                                        <?php if (!$isActive): ?>
-                                            <button class="btn-act btn-activate" onclick="confirmAction(
-                                                'تفعيل الحساب',
-                                                'هل تريد تفعيل حساب <?= addslashes(htmlspecialchars($u['full_name'])) ?>؟',
-                                                'activate_user.php?id=<?= $u['id'] ?>',
-                                                '✅','green'
-                                            )">
-                                                <i class="fa-solid fa-check"></i> تفعيل
-                                            </button>
-                                            <?php if (!$is_super_admin): ?>
-                                            <button class="btn-act btn-reject" onclick="confirmAction(
-                                                'رفض الحساب',
-                                                'هل تريد رفض وحذف حساب <?= addslashes(htmlspecialchars($u['full_name'])) ?>؟ لا يمكن التراجع.',
-                                                'reject_user.php?id=<?= $u['id'] ?>',
-                                                '🗑️','')">
-                                                <i class="fa-solid fa-xmark"></i> رفض
-                                            </button>
-                                            <?php endif; ?>
-                                        <?php else: ?>
-                                            <?php if (!$is_super_admin && $u['id'] !== (int)$_SESSION['user_id']): ?>
-                                            <button class="btn-act btn-deactivate" onclick="confirmAction(
-                                                'إيقاف الحساب',
-                                                'هل تريد إيقاف حساب <?= addslashes(htmlspecialchars($u['full_name'])) ?>؟ لن يتمكن من تسجيل الدخول.',
-                                                'deactivate_user.php?id=<?= $u['id'] ?>',
-                                                '⏸️','amber'
-                                            )">
-                                                <i class="fa-solid fa-ban"></i> إيقاف
-                                            </button>
-                                            <?php endif; ?>
+                                    <div class="actions-stack">
+                                        <?php if ($u['id'] !== (int)$_SESSION['user_id'] && $u['role'] !== 'super_admin'): ?>
+                                            <a href="edit_user.php?id=<?= $u['id'] ?>" class="btn-mini btn-mini-edit" title="تعديل"><i class="fa-solid fa-pen-to-square"></i></a>
+                                            <button class="btn-mini btn-mini-delete" onclick="confirmDelete(<?= $u['id'] ?>, '<?= addslashes(htmlspecialchars($u['full_name'])) ?>')" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
                                         <?php endif; ?>
                                     </div>
                                 </td>
                                 <?php endif; ?>
                             </tr>
                             <?php endforeach; ?>
+                            <tr id="noResultsRow" class="no-results">
+                                <td colspan="6">
+                                    <i class="fa-solid fa-filter-circle-xmark" style="font-size:2.4rem; color:var(--border-dark); opacity:0.6; margin-bottom:10px;"></i>
+                                    <p style="font-weight: 800; font-size: 1.05rem; margin: 0 0 6px;">لا توجد نتائج مطابقة للبحث</p>
+                                    <p style="margin: 0; font-size:0.9rem;">تأكد من كتابة الكلمات بشكل صحيح أو قم بتغيير الفلاتر.</p>
+                                </td>
+                            </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
             </div>
-            <!-- Pagination -->
-            <div id="pagination"></div>
+            <?php irb_render_table_pagination('usersPagination'); ?>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-    const ROWS_PER_PAGE = 15;
-    const tbody  = document.getElementById('usersTable');
-    const search = document.getElementById('searchInput');
-    const role   = document.getElementById('roleFilter');
-    const status = document.getElementById('statusFilter');
-    const count  = document.getElementById('resultsCount');
-    const pag    = document.getElementById('pagination');
-    let currentPage = 1;
+        document.addEventListener('DOMContentLoaded', function() {
+            // Custom Table Tools Logic for multiple filters with irb-pagination UI
+            const searchInput = document.getElementById('userSearch');
+            const roleFilter = document.getElementById('roleFilter');
+            const activeFilter = document.getElementById('activeFilter');
+            const resetButton = document.getElementById('resetFilters');
+            const sortHeader = document.getElementById('dateSortHeader');
+            const sortIcon = document.getElementById('dateSortIcon');
+            const resultsCount = document.getElementById('resultsCount');
+            const tableBody = document.getElementById('usersTableBody');
+            const noResultsRow = document.getElementById('noResultsRow');
+            const paginationContainer = document.getElementById('usersPagination');
+            
+            if (!tableBody || !paginationContainer) return;
 
-    function getVisibleRows() {
-        const s = search.value.toLowerCase();
-        const r = role.value;
-        const st = status.value;
-        return Array.from(tbody.querySelectorAll('tr[data-search]')).filter(tr => {
-            const matchSearch = !s || tr.dataset.search.includes(s);
-            const matchRole   = !r  || tr.dataset.role === r;
-            const matchStatus = st === '' || tr.dataset.status === st;
-            return matchSearch && matchRole && matchStatus;
-        });
-    }
+            const pageSize = 10;
+            let sortDirection = 'desc';
+            let currentPage = 1;
 
-    function render() {
-        const rows = getVisibleRows();
-        const totalPages = Math.ceil(rows.length / ROWS_PER_PAGE) || 1;
-        if (currentPage > totalPages) currentPage = 1;
-        const start = (currentPage - 1) * ROWS_PER_PAGE;
-        const end   = start + ROWS_PER_PAGE;
+            const toArabicDigits = (value) => String(value).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+            const getRows = () => Array.from(tableBody.querySelectorAll('tr[data-search]'));
 
-        // Show/hide rows
-        Array.from(tbody.querySelectorAll('tr[data-search]')).forEach(tr => tr.style.display = 'none');
-        rows.forEach((tr, i) => { tr.style.display = (i >= start && i < end) ? '' : 'none'; });
+            function renderPagination(totalItems) {
+                const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+                if (totalItems === 0) {
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
 
-        count.textContent = rows.length + ' مستخدم';
+                currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+                const startIndex = toArabicDigits((currentPage - 1) * pageSize + 1);
+                const endIndex = toArabicDigits(Math.min(currentPage * pageSize, totalItems));
+                const totalLabel = toArabicDigits(totalItems);
+                const currentLabel = toArabicDigits(currentPage);
+                const totalPagesLabel = toArabicDigits(totalPages);
 
-        // Pagination (standard IRBTableTools style)
-        pag.innerHTML = '';
-        if (totalPages > 1) {
-            const toArabicDigits = (value) => String(value).replace(/[0-9]/g, (digit) => ({
-                '0': '٠', '1': '١', '2': '٢', '3': '٣', '4': '٤', '5': '٥', '6': '٦', '7': '٧', '8': '٨', '9': '٩'
-            }[digit]));
+                paginationContainer.innerHTML = `
+                    <div class="irb-pagination__bar">
+                        <div class="irb-pagination__meta">
+                            <span class="irb-pagination__chip">عرض ${startIndex} - ${endIndex} من ${totalLabel}</span>
+                            <span class="irb-pagination__chip irb-pagination__chip--soft">${currentLabel} / ${totalPagesLabel}</span>
+                        </div>
+                        <div class="irb-pagination__controls">
+                            <button type="button" class="irb-pagination__arrow" data-page="prev" ${currentPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                            <button type="button" class="irb-pagination__arrow" data-page="next" ${currentPage === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                        </div>
+                    </div>
+                `;
 
-            const startIndex = toArabicDigits((currentPage - 1) * ROWS_PER_PAGE + 1);
-            const endIndex = toArabicDigits(Math.min(currentPage * ROWS_PER_PAGE, rows.length));
-            const totalLabel = toArabicDigits(rows.length);
-            const currentPageLabel = toArabicDigits(currentPage);
-            const totalPageLabel = toArabicDigits(totalPages);
-
-            pag.innerHTML = [
-                '<div class="irb-pagination__bar">',
-                '<div class="irb-pagination__meta">',
-                '<span class="irb-pagination__chip">عرض ' + startIndex + ' - ' + endIndex + ' من ' + totalLabel + '</span>',
-                '<span class="irb-pagination__chip irb-pagination__chip--soft">' + currentPageLabel + ' / ' + totalPageLabel + '</span>',
-                '</div>',
-                '<div class="irb-pagination__controls">',
-                '<button type="button" class="irb-pagination__arrow" data-page="prev" ' + (currentPage === 1 ? 'disabled' : '') + ' aria-label="الصفحة السابقة"><i class="fa-solid fa-chevron-right"></i></button>',
-                '<button type="button" class="irb-pagination__arrow" data-page="next" ' + (currentPage === totalPages ? 'disabled' : '') + ' aria-label="الصفحة التالية"><i class="fa-solid fa-chevron-left"></i></button>',
-                '</div>',
-                '</div>'
-            ].join('');
-
-            pag.querySelectorAll('[data-page]').forEach((button) => {
-                button.addEventListener('click', () => {
-                    const target = button.getAttribute('data-page');
-                    if (target === 'prev') currentPage = Math.max(1, currentPage - 1);
-                    else if (target === 'next') currentPage = Math.min(totalPages, currentPage + 1);
-                    render();
+                paginationContainer.querySelectorAll('[data-page]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = btn.dataset.page;
+                        if (target === 'prev') currentPage = Math.max(1, currentPage - 1);
+                        else if (target === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+                        else currentPage = Number(target);
+                        applyFilters();
+                    });
                 });
+            }
+
+            function updateSortUI() {
+                const isAsc = sortDirection === 'asc';
+                sortIcon.innerHTML = isAsc 
+                    ? '<i class="fa-solid fa-arrow-up-wide-short"></i>' 
+                    : '<i class="fa-solid fa-arrow-down-wide-short"></i>';
+            }
+
+            function applyFilters() {
+                const rows = getRows();
+                if (!rows.length) return;
+
+                const q = searchInput.value.trim().toLowerCase();
+                const r = roleFilter.value;
+                const a = activeFilter.value;
+
+                let filtered = rows.filter(row => {
+                    const matchQ = row.dataset.search.includes(q);
+                    const matchR = r === 'all' || row.dataset.role === r;
+                    const matchA = a === 'all' || row.dataset.active === a;
+                    return matchQ && matchR && matchA;
+                });
+
+                filtered.sort((a, b) => {
+                    const tA = new Date(a.dataset.date).getTime();
+                    const tB = new Date(b.dataset.date).getTime();
+                    return sortDirection === 'asc' ? tA - tB : tB - tA;
+                });
+
+                const totalItems = filtered.length;
+                const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+                currentPage = Math.min(currentPage, totalPages);
+                const start = (currentPage - 1) * pageSize;
+                const visible = filtered.slice(start, start + pageSize);
+
+                rows.forEach(row => row.classList.add('row-hidden'));
+                visible.forEach(row => {
+                    row.classList.remove('row-hidden');
+                    tableBody.appendChild(row);
+                });
+
+                if (noResultsRow) noResultsRow.style.display = filtered.length ? 'none' : 'table-row';
+                if (resultsCount) resultsCount.textContent = filtered.length;
+
+                renderPagination(totalItems);
+            }
+
+            searchInput.addEventListener('input', () => { currentPage = 1; applyFilters(); });
+            roleFilter.addEventListener('change', () => { currentPage = 1; applyFilters(); });
+            activeFilter.addEventListener('change', () => { currentPage = 1; applyFilters(); });
+            sortHeader.addEventListener('click', () => {
+                sortDirection = sortDirection === 'desc' ? 'asc' : 'desc';
+                currentPage = 1;
+                updateSortUI();
+                applyFilters();
+            });
+            resetButton.addEventListener('click', () => {
+                searchInput.value = '';
+                roleFilter.value = 'all';
+                activeFilter.value = 'all';
+                sortDirection = 'desc';
+                currentPage = 1;
+                updateSortUI();
+                applyFilters();
+            });
+
+            updateSortUI();
+            applyFilters();
+        });
+
+        function toggleUserStatus(userId, isChecked, fullName) {
+            const status = isChecked ? 'active' : 'inactive';
+            const actionText = isChecked ? 'تفعيل' : 'تعطيل';
+            Swal.fire({
+                title: 'تأكيد تغيير الحالة',
+                text: `هل أنت متأكد من ${actionText} حساب ${fullName}؟`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: isChecked ? '#1abc9c' : '#ef4444',
+                confirmButtonText: 'نعم، متأكد',
+                cancelButtonText: 'إلغاء',
+                background: '#fff',
+                color: '#2c3e50',
+                confirmButtonColor: '#1abc9c',
+                cancelButtonColor: '#95a5a6'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `toggle_user_status.php?id=${userId}&status=${status}`;
+                } else {
+                    document.querySelector(`input[onchange*="toggleUserStatus(${userId},"]`).checked = !isChecked;
+                }
             });
         }
-    }
 
-    search.addEventListener('input', () => { currentPage = 1; render(); });
-    role.addEventListener('change',   () => { currentPage = 1; render(); });
-    status.addEventListener('change', () => { currentPage = 1; render(); });
-    render();
-
-    // Modal
-    function confirmAction(title, msg, url, icon, btnClass) {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalMsg').textContent   = msg;
-        document.getElementById('modalIcon').textContent  = icon || '❓';
-        const btn = document.getElementById('modalConfirmBtn');
-        btn.href  = url;
-        btn.className = 'modal-confirm' + (btnClass ? ' ' + btnClass : '');
-        document.getElementById('confirmModal').classList.add('open');
-    }
-    function closeModal() {
-        document.getElementById('confirmModal').classList.remove('open');
-    }
-    document.getElementById('confirmModal').addEventListener('click', e => {
-        if (e.target === document.getElementById('confirmModal')) closeModal();
-    });
+        function confirmDelete(userId, fullName) {
+            Swal.fire({
+                title: 'تأكيد الحذف',
+                text: `هل أنت متأكد أنك تريد حذف المستخدم "${fullName}" نهائياً؟ لا يمكن التراجع عن هذا الإجراء.`,
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'نعم، احذف نهائياً',
+                cancelButtonText: 'إلغاء'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `delete_user.php?id=${userId}`;
+                }
+            });
+        }
     </script>
 </body>
 </html>

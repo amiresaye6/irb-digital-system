@@ -143,19 +143,20 @@ $paymentDate = $paymentData['paid_at'] ? date('Y-m-d h:i A', strtotime($paymentD
             align-items: center;
             justify-content: center;
             gap: 8px;
-            background: var(--primary-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             text-decoration: none;
             padding: 12px;
             border: none;
             border-radius: var(--radius-md);
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: all var(--transition-smooth);
         }
 
         .btn:hover {
-            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
         .btn-outline {

@@ -17,7 +17,21 @@ require_once __DIR__ . '/../../includes/irb_helpers.php';
 $appObj = new Applications();
 $student_id = $_SESSION['user_id'];
 $app_id = intval($_GET['id']);
-$app_student_id = intval($_GET['student_id']);
+
+
+if (isset($_GET['student_id']) && intval($_GET['student_id']) > 0) {
+    $app_student_id = intval($_GET['student_id']);
+} else {
+ 
+    $db_temp = new Database();
+    $conn_temp = $db_temp->conn;
+    $stmt_temp = $conn_temp->prepare("SELECT student_id FROM applications WHERE id = ? LIMIT 1");
+    $stmt_temp->bind_param("i", $app_id);
+    $stmt_temp->execute();
+    $res_temp = $stmt_temp->get_result()->fetch_assoc();
+    $app_student_id = $res_temp ? intval($res_temp['student_id']) : 0;
+}
+
 $app = $appObj->getApplicationFullDetails($app_id, $app_student_id);
 if (!$app) { die("البحث غير موجود أو لا تملك صلاحية عرضه."); }
 
@@ -277,9 +291,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
         .progress-line-filled {
             position: absolute;
             top: 32px;
-            left: 40px;
+            right: 40px;
             height: 4px;
-            background: linear-gradient(to right, var(--accent-base), var(--primary-base));
+            background: linear-gradient(to left, var(--primary-base), var(--accent-base));
             border-radius: 4px;
             z-index: 0;
             transition: all 0.6s;
@@ -571,25 +585,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
         }
 
         .btn-primary {
-            background: var(--accent-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             border: none;
             padding: 12px 24px;
             border-radius: var(--radius-md);
+            cursor: pointer;
             font-family: inherit;
             font-weight: 800;
             font-size: 0.95rem;
             transition: all var(--transition-smooth);
-            box-shadow: var(--shadow-md);
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            text-decoration: none;
+            text-decoration: none !important;
         }
 
         .btn-primary:hover {
-            background: var(--accent-dark);
-            transform: translateY(-2px);
+           transform: translateY(-2px);
+           box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
         .btn-secondary {
@@ -605,19 +619,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            text-decoration: none;
+            text-decoration: none !important;
         }
 
         .btn-secondary:hover {
             background: var(--primary-base);
             color: white;
             transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
-        .btn-accept {
-            background: #27ae60;
+        .btn-irb-accept {
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
-            border: 2px solid #27ae60;
+            border: none;
             padding: 12px 24px;
             border-radius: var(--radius-md);
             font-family: inherit;
@@ -628,19 +643,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
             align-items: center;
             gap: 8px;
             cursor: pointer;
+            text-decoration: none !important;
         }
 
-        .btn-accept:hover {
-            background: #1e8449;
-            border-color: #1e8449;
+        .btn-irb-accept:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(39,174,96,0.35);
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
         .btn-reject {
-            background: #e74c3c;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
             color: white;
-            border: 2px solid #e74c3c;
+            border: none;
             padding: 12px 24px;
             border-radius: var(--radius-md);
             font-family: inherit;
@@ -651,13 +665,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
             align-items: center;
             gap: 8px;
             cursor: pointer;
+            text-decoration: none !important;
         }
 
         .btn-reject:hover {
-            background: #c0392b;
-            border-color: #c0392b;
             transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(231,76,60,0.35);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.35);
         }
 
         /* Confirm Modal */
@@ -739,10 +752,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            text-decoration: none !important;
         }
 
         .irb-modal-cancel:hover {
             background: var(--border-light);
+            transform: translateY(-1px);
         }
 
         .irb-modal-confirm {
@@ -756,28 +771,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            text-decoration: none;
-            border: 2px solid transparent;
+            text-decoration: none !important;
+            border: none;
         }
 
         .irb-modal-confirm.accept {
-            background: #27ae60;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
             color: white;
-            border-color: #27ae60;
         }
 
         .irb-modal-confirm.accept:hover {
-            background: #1e8449;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
         }
 
         .irb-modal-confirm.reject {
-            background: #e74c3c;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
             color: white;
-            border-color: #e74c3c;
         }
 
         .irb-modal-confirm.reject:hover {
-            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
         }
 
         .irb-modal-reason-label {
@@ -904,10 +919,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
             ?>
             <div class="progress-track">
                 <div class="progress-line-filled" style="width:calc(<?= $filledPercent ?>% - <?= $pxOffset ?>px)"></div>
-                <?php for ($i = $totalSteps - 1; $i >= 0; $i--):
+                <?php for ($i = 0; $i < $totalSteps; $i++):
                     $stepClass = '';
                     if ($isRejected) {
-                        $stepClass = ($i > $currentIdx && $currentIdx >= 0) ? 'completed' : (($i === 0) ? 'rejected' : '');
+                        $stepClass = ($i < $currentIdx && $currentIdx >= 0) ? 'completed' : (($i === $currentIdx && $currentIdx >= 0) ? 'rejected' : '');
                     } else {
                         if ($i < $currentIdx) $stepClass = 'completed';
                         elseif ($i === $currentIdx) $stepClass = 'active';
@@ -1060,7 +1075,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refusal_reason'], $_P
         <div class="card">
             <div class="action-area">
                  <?php if(!$is_super_admin): ?>
-                <button type="button" class="btn-accept"
+                <button type="button" class="btn-irb-accept"
                     data-href="intial_review_from_admin.php?id=<?= $app_id ?>&student_id=<?= $app_student_id ?>&serial_number=<?= $app['serial_number'] ?>&case=accept"
                     data-type="accept"
                     onclick="openConfirmModal(this)">

@@ -440,6 +440,45 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
                 justify-content: center;
             }
         }
+
+        @media (max-width: 768px) {
+            .page-title { font-size: 1.4rem; }
+            .page-subtitle { font-size: 0.85rem; }
+            
+            /* Table to Mobile Cards */
+            .data-table thead { display: none; }
+            .data-table, .data-table tbody, .data-table tr, .data-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .data-table tr {
+                background: var(--bg-surface);
+                margin-bottom: 15px;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-sm);
+                border: 1px solid var(--border-light);
+                padding: 10px;
+            }
+            .data-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                border-bottom: 1px solid var(--border-light);
+                text-align: left;
+            }
+            .data-table td:last-child { border-bottom: none; }
+            .data-table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--primary-base);
+                margin-left: 15px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .btn-action { width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
@@ -560,10 +599,10 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
                                     data-status="<?= htmlspecialchars($app['decision']) ?>"
                                     data-date="<?= htmlspecialchars($app['created_at']) ?>"
                                 >
-                                    <td>
+                                    <td data-label="رقم الملف">
                                         <span class="badge-serial"><?= htmlspecialchars($app['serial_number']) ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="بيانات البحث">
                                         <div class="app-title">
                                             <?= htmlspecialchars($app['title']) ?>
                                         </div>
@@ -580,7 +619,7 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
                                             <?php endif; ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="تاريخ الطلب">
                                         <div class="date-cell">
                                             <span class="date-main"><?= htmlspecialchars($applicationDate) ?></span>
                                             <small class="date-time">
@@ -596,7 +635,7 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
                                             <?php endif; ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="حالة المراجعة">
                                         <?php if($app['decision'] === 'pending'): ?>
                                             <span class="status-badge pending">
                                                 <i class="fa-solid fa-hourglass-half"></i> قيد المراجعة
@@ -619,7 +658,7 @@ $assignments = $reviewsObj->getReviewerAssignments($reviewer_id);
                                             </span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="الإجراءات">
                                         <a href="review_form.php?application_id=<?= $app['application_id'] ?>" class="btn-action">
                                             <i class="fa-regular fa-eye"></i>
                                             عرض ومراجعة

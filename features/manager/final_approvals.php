@@ -53,7 +53,7 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
         .toolbar-input:focus { outline: none; border-color: var(--accent-base); }
         .results-count { margin-right: auto; font-size: 0.82rem; color: var(--text-muted); font-weight: 700; align-self: flex-end; }
 
-        .table-card { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 20px; }
+        .table-card { background: var(--bg-surface); padding: 25px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); overflow: visible; margin-bottom: 20px; margin-top: 25px; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: right; }
         thead th { padding: 14px 16px; background: var(--primary-base); color: white; font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
@@ -66,6 +66,11 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
 
         .serial-badge { background: var(--primary-light); color: var(--primary-base); padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; display: inline-block; }
         .status-final { background: linear-gradient(135deg,#27ae60,#2ecc71); color: white; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+
+        .sortable-header { user-select: none; }
+        .sortable-button { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 0; }
+        .sortable-button i { font-size: 0.95rem; opacity: 0.9; }
+        .sort-direction { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); }
 
 
 
@@ -118,6 +123,8 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
             }
             .serial-badge, .status-final, .btn-view { width: fit-content; }
         }
+        .btn-action-sm { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none !important; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-smooth); border: none; }
+        .btn-action-sm:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3); color: white; }
     </style>
 </head>
 <body>
@@ -149,7 +156,12 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
                             <th>رقم البحث</th>
                             <th>عنوان البحث</th>
                             <th>اسم الباحث</th>
-                            <th class="sortable" onclick="sortTable(3)">تاريخ القرار ↕</th>
+                            <th class="sortable-header">
+                                <button type="button" onclick="sortTable(3)" class="sortable-button" aria-label="ترتيب حسب تاريخ القرار">
+                                    <span>تاريخ القرار</span>
+                                    <span class="sort-direction" id="dateSortIcon"><i class="fa-solid fa-arrow-down-wide-short"></i></span>
+                                </button>
+                            </th>
                             <th>الحالة</th>
                             <th>الإجراء</th>
                         </tr>
@@ -163,7 +175,7 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
                             <td data-label="تاريخ القرار"><?= irb_format_arabic_date($row['updated_at']) ?></td>
                             <td data-label="الحالة"><span class="status-final"><i class="fa-solid fa-check-circle"></i> موافقة نهائية</span></td>
                             <td data-label="الإجراء">
-                                <a href="decision_details.php?id=<?= $row['review_id'] ?>" class="btn btn-sm btn-outline-primary" style="text-decoration: none;">
+                                <a href="decision_details.php?id=<?= $row['review_id'] ?>" class="btn-action-sm">
                                     <i class="fa-solid fa-eye"></i> تفاصيل القرار
                                 </a>
                             </td>
@@ -172,11 +184,12 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
                     </tbody>
                 </table>
             </div>
-            <div class="pagination" id="pagination"></div>
+            <div id="pagination"></div>
             <?php endif; ?>
         </div>
     </div>
 
+    <link rel="stylesheet" href="../../assets/css/irb-pagination.css">
     <script>
     const ROWS_PER_PAGE = 10;
     const tbody  = document.getElementById('mainTable');
@@ -184,6 +197,8 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
     const count  = document.getElementById('resultsCount');
     const pag    = document.getElementById('pagination');
     let currentPage = 1, sortAsc = true, sortCol = -1;
+
+    const toArabicDigits = (value) => String(value).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
     function allRows() { return tbody ? Array.from(tbody.querySelectorAll('tr[data-search]')) : []; }
     function getVisible() {
@@ -193,27 +208,73 @@ while ($row = $result->fetch_assoc()) { $rows[] = $row; }
     function render() {
         if (!tbody) return;
         const rows = getVisible();
-        const total = Math.ceil(rows.length / ROWS_PER_PAGE) || 1;
-        if (currentPage > total) currentPage = 1;
+        const totalItems = rows.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / ROWS_PER_PAGE));
+        
+        if (currentPage > totalPages) currentPage = 1;
         const start = (currentPage - 1) * ROWS_PER_PAGE;
-        allRows().forEach(tr => tr.style.display = 'none');
-        rows.forEach((tr, i) => { tr.style.display = (i >= start && i < start + ROWS_PER_PAGE) ? '' : 'none'; });
-        if (count) count.textContent = rows.length + ' بحث';
-        buildPag(total);
+        
+        allRows().forEach(tr => { tr.style.display = 'none'; tr.classList.add('row-hidden'); });
+        rows.forEach((tr, i) => { 
+            if (i >= start && i < start + ROWS_PER_PAGE) {
+                tr.style.display = '';
+                tr.classList.remove('row-hidden');
+            }
+        });
+        
+        if (count) count.textContent = totalItems + ' بحث';
+        buildPagination(totalItems, totalPages);
     }
-    function buildPag(total) {
+    function buildPagination(totalItems, totalPages) {
         if (!pag) return;
-        pag.innerHTML = '';
-        if (total <= 1) return;
-        const mk = (l, p, d, a) => { const b = document.createElement('button'); b.className='page-btn'+(a?' active':''); b.textContent=l; b.disabled=d; if(!d) b.onclick=()=>{currentPage=p;render();}; return b; };
-        pag.append(mk('«',1,currentPage===1),mk('‹',currentPage-1,currentPage===1));
-        for(let p=Math.max(1,currentPage-2);p<=Math.min(total,currentPage+2);p++) pag.appendChild(mk(p,p,false,p===currentPage));
-        pag.append(mk('›',currentPage+1,currentPage===total),mk('»',total,currentPage===total));
+        if (totalItems === 0) {
+            pag.innerHTML = '';
+            return;
+        }
+
+        const startIndex = toArabicDigits((currentPage - 1) * ROWS_PER_PAGE + 1);
+        const endIndex = toArabicDigits(Math.min(currentPage * ROWS_PER_PAGE, totalItems));
+        const totalLabel = toArabicDigits(totalItems);
+        const currentLabel = toArabicDigits(currentPage);
+        const totalPagesLabel = toArabicDigits(totalPages);
+
+        pag.innerHTML = `
+            <div class="irb-pagination__bar">
+                <div class="irb-pagination__meta">
+                    <span class="irb-pagination__chip">عرض ${startIndex} - ${endIndex} من ${totalLabel}</span>
+                    <span class="irb-pagination__chip irb-pagination__chip--soft">${currentLabel} / ${totalPagesLabel}</span>
+                </div>
+                <div class="irb-pagination__controls">
+                    <button type="button" class="irb-pagination__arrow" data-page="prev" ${currentPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                    <button type="button" class="irb-pagination__arrow" data-page="next" ${currentPage === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+            </div>
+        `;
+
+        pag.querySelectorAll('[data-page]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.page;
+                if (target === 'prev') currentPage = Math.max(1, currentPage - 1);
+                else if (target === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+                render();
+            });
+        });
     }
     function sortTable(col) {
+        if (!tbody) return;
         if(sortCol===col) sortAsc=!sortAsc; else { sortCol=col; sortAsc=true; }
+        
+        const icon = document.getElementById('dateSortIcon');
+        if (icon && col === 3) {
+            icon.innerHTML = sortAsc ? '<i class="fa-solid fa-arrow-up-wide-short"></i>' : '<i class="fa-solid fa-arrow-down-wide-short"></i>';
+        }
+
         const rows=allRows();
-        rows.sort((a,b)=>{ const av=a.cells[col]?.textContent.trim()||'', bv=b.cells[col]?.textContent.trim()||''; return sortAsc?av.localeCompare(bv,'ar'):bv.localeCompare(av,'ar'); });
+        rows.sort((a,b)=>{ 
+            const av=a.cells[col]?.textContent.trim()||'';
+            const bv=b.cells[col]?.textContent.trim()||'';
+            return sortAsc?av.localeCompare(bv,'ar'):bv.localeCompare(av,'ar'); 
+        });
         rows.forEach(r=>tbody.appendChild(r));
         currentPage=1; render();
     }

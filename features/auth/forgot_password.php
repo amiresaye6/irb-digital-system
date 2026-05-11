@@ -140,14 +140,14 @@ unset($_SESSION['reset_success'], $_SESSION['reset_error']);
 
         .field input::placeholder { color: #94a3b8; font-size: 13px; }
 
-        .btn-submit {
-            background: #1abc9c;
+        .btn-irb-auth-main {
+            background: linear-gradient(135deg, #2c3e50, #1abc9c);
             border: none;
             color: white;
             padding: 12px 28px;
             border-radius: 10px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 800;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -156,10 +156,14 @@ unset($_SESSION['reset_success'], $_SESSION['reset_error']);
             font-family: 'Cairo', sans-serif;
             width: 100%;
             margin-top: 8px;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
         }
 
-        .btn-submit:hover { background: #16a085; transform: translateY(-1px); }
+        .btn-irb-auth-main:hover { 
+            background: linear-gradient(135deg, #1a252f, #16a085);
+            transform: translateY(-2px); 
+            box-shadow: 0 5px 15px rgba(26,188,156,0.3);
+        }
 
         .divider {
             display: flex;
@@ -221,7 +225,7 @@ unset($_SESSION['reset_success'], $_SESSION['reset_error']);
                    required>
         </div>
 
-        <button type="submit" class="btn-submit">
+        <button type="submit" class="btn-irb-auth-main">
             إرسال رابط الاستعادة
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/>

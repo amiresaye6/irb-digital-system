@@ -273,15 +273,14 @@ body {
 }
 
 .btn-add {
-    background: var(--primary-light);
-    color: var(--primary-base);
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    color: white;
+
 }
 
 .btn-add:hover {
-    background: var(--primary-base);
-    color: white;
     transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 .btn-remove {
@@ -447,16 +446,14 @@ select.form-control {
 }
 
 .btn-primary {
-    background: var(--accent-base);
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
     color: white;
     width: 100%;
-    box-shadow: 0 4px 15px rgba(26, 188, 156, 0.25);
 }
 
 .btn-primary:hover {
-    background: var(--accent-dark);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(26, 188, 156, 0.35);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 .btn-secondary {

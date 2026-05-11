@@ -154,22 +154,26 @@ if(!$reset) {
             margin-top: 4px;
         }
 
-        .btn-submit {
-            background: #1abc9c;
+        .btn-irb-auth-main {
+            background: linear-gradient(135deg, #2c3e50, #1abc9c);
             border: none;
             color: white;
             padding: 12px 28px;
             border-radius: 10px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 800;
             cursor: pointer;
             width: 100%;
             margin-top: 8px;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
             font-family: 'Cairo', sans-serif;
         }
 
-        .btn-submit:hover { background: #16a085; transform: translateY(-1px); }
+        .btn-irb-auth-main:hover {
+            background: linear-gradient(135deg, #1a252f, #16a085);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26,188,156,0.3);
+        }
 
         .btn-back {
             display: block;
@@ -277,7 +281,7 @@ if(!$reset) {
                        placeholder="••••••••" required minlength="8">
             </div>
 
-            <button type="submit" class="btn-submit">
+            <button type="submit" class="btn-irb-auth-main">
                 حفظ كلمة المرور الجديدة
             </button>
         </form>

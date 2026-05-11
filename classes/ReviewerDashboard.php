@@ -120,8 +120,11 @@ class ReviewerDashboard
     public function getPendingResearches($reviewer_id)
     {
         // Get applications where decision is pending or needs modification (since user requested both)
+        // GET DISTINCT REVIEWS UPDATE IT PLEASE 
+
+
         $sql = "
-            SELECT 
+            SELECT distinct
                 a.id as application_id, 
                 a.serial_number, 
                 a.title, 
@@ -135,7 +138,7 @@ class ReviewerDashboard
             FROM reviews r 
             JOIN applications a ON r.application_id = a.id 
             JOIN users u ON a.student_id = u.id 
-            WHERE r.reviewer_id = ? AND r.decision IN ('pending', 'needs_modification')
+            WHERE r.reviewer_id = ? AND r.decision IN ('pending', 'needs_modification') AND a.current_stage = 'under_review'  
             ORDER BY a.created_at DESC
         ";
         

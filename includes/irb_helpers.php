@@ -71,3 +71,21 @@ if (!function_exists('irb_format_arabic_time')) {
         }
     }
 }
+
+if (!function_exists('irb_get_stage_translation')) {
+    function irb_get_stage_translation($stage) {
+        $stages = [
+            'submitted'             => 'تم التقديم',
+            'under_initial_review'  => 'قيد المراجعة المبدئية',
+            'under_review'          => 'قيد المراجعة العلمية',
+            'approved_by_reviewer'  => 'تم التوصية بالموافقة',
+            'rejected_by_reviewer'  => 'تم التوصية بالرفض',
+            'needs_modification'    => 'بانتظار تعديلات الباحث',
+            'approved'              => 'تم الاعتماد النهائي',
+            'rejected'              => 'مرفوض نهائياً',
+            'pending_payment'       => 'بانتظار الدفع',
+            'sample_calculation'    => 'بانتظار حساب العينة'
+        ];
+        return $stages[$stage] ?? $stage;
+    }
+}

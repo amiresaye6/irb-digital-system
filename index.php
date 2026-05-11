@@ -85,13 +85,13 @@ if ($res3)
             <a href="#about" onclick="closeMenu()">عن اللجنة</a>
             <a href="#features" onclick="closeMenu()">المميزات</a>
             <a href="#workflow" onclick="closeMenu()">آلية العمل</a>
-            <a href="verify.php" style="color: var(--accent-base);"><i class="fa-solid fa-shield-check"></i> التحقق من
+            <a href="verify.php" ><i class="fa-solid fa-shield-check"></i> التحقق من
                 الشهادات</a>
             <?php if ($isLoggedIn): ?>
                 <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-nav"><i class="fa-solid fa-gauge"></i> لوحة
                     التحكم</a>
             <?php else: ?>
-                <a href="/irb-digital-system/features/auth/login.php" class="btn-nav"><i
+                <a href="/irb-digital-system/features/auth/login.php" class="btn-nav" style="color:white !important;"><i
                         class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</a>
             <?php endif; ?>
         </div>
@@ -105,10 +105,10 @@ if ($res3)
                 إلى الدفع الإلكتروني وإصدار شهادات الاعتماد النهائية بكل سهولة وشفافية.</p>
             <div class="hero-btns">
                 <?php if ($isLoggedIn): ?>
-                    <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-primary"><i class="fa-solid fa-bolt"></i>
+                    <a href="<?= htmlspecialchars($dashboard_url) ?>" class="btn-irb-landing-action"><i class="fa-solid fa-bolt"></i>
                         متابعة الأبحاث</a>
                 <?php else: ?>
-                    <a href="/irb-digital-system/features/auth/register.php" class="btn-primary"><i
+                    <a href="/irb-digital-system/features/auth/register.php" class="btn-irb-landing-action"><i
                             class="fa-solid fa-user-plus"></i> إنشاء حساب كطالب</a>
                     <a href="#about" class="btn-outline"><i class="fa-solid fa-circle-info"></i> تعرف علينا</a>
                 <?php endif; ?>
@@ -207,8 +207,7 @@ if ($res3)
                 <p style="font-size: 1.1rem; opacity: 0.8; margin-bottom: 35px; line-height: 1.8;">نقدم ميزة التحقق
                     الفوري لضمان موثوقية الشهادات الصادرة. يمكن لأي جهة خارجية التأكد من بيانات الاعتماد عبر إدخال الكود
                     المرجعي للبحث.</p>
-                <a href="verify.php" class="btn-primary"
-                    style="display: inline-flex; align-items: center; gap: 12px; background: var(--accent-base); border: none;">
+                <a href="verify.php" class="btn-nav" style="text-decoration: none;">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     ابدأ التحقق الآن
                 </a>

@@ -75,7 +75,7 @@ $stageLabels = [
                 </div>
             </div>
             <div class="welcome-action">
-                <a href="apply.php" class="btn-action" style="padding: 12px 24px; font-size: 1rem;">
+                <a href="apply.php" class="btn-action"  style="padding: 12px 24px; font-size: 1rem; text-decoration: none;">
                     <i class="fa-solid fa-plus-circle"></i> تقديم بحث جديد
                 </a>
             </div>

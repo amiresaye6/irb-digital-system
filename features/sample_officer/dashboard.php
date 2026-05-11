@@ -168,8 +168,8 @@ $applications = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                                         </div>
                                     </td>
                                     <td data-label="الإجراءات">
-                                        <a href="process_application.php?id=<?= $app['id'] ?>" class="btn-action">
-                                            <i class="fa-solid fa-calculator"></i> معالجة الملف
+                                        <a href="process_application.php?id=<?= $app['id'] ?>" class="btn-action" style="text-decoration: none;">
+                                            <i class="fa-solid fa-calculator"></i> معالجة 
                                         </a>
                                     </td>
                                 </tr>

@@ -310,7 +310,7 @@ $applications = $appObj->getApplicationsByStatus('pending_admin');
         }
  
         .btn-action {
-            background: var(--accent-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             text-decoration: none;
             padding: 8px 16px;
@@ -326,9 +326,8 @@ $applications = $appObj->getApplicationsByStatus('pending_admin');
         }
  
         .btn-action:hover {
-            background: var(--accent-dark);
             transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
  
         .empty-state {
@@ -384,6 +383,55 @@ $applications = $appObj->getApplicationsByStatus('pending_admin');
                 grid-template-columns: 1fr;
             }
         }
+
+        /* ── Mobile responsive card layout ── */
+        @media(max-width: 768px) {
+            .data-table thead { display: none; }
+            .data-table,
+            .data-table tbody,
+            .data-table tr,
+            .data-table td { display: block; width: 100%; box-sizing: border-box; }
+
+            .data-table tr {
+                background: var(--bg-surface);
+                margin-bottom: 16px;
+                border-radius: var(--radius-lg);
+                box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+                border: 1px solid var(--border-light);
+                padding: 16px;
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            .data-table tr:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                background: var(--bg-surface);
+            }
+
+            .data-table td {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 11px 0;
+                border-bottom: 1px solid var(--primary-light);
+                gap: 6px;
+            }
+
+            .data-table td:last-child { border-bottom: none; padding-bottom: 0; }
+            .data-table td:first-child { padding-top: 0; }
+
+            .data-table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--primary-base);
+                font-size: 0.8rem;
+                border-bottom: 2px solid var(--accent-base);
+                display: inline-block;
+                padding-bottom: 3px;
+            }
+
+            .badge-serial, .btn-action { width: fit-content; }
+        }
     </style>
 </head>
 <body>
@@ -430,10 +478,10 @@ $applications = $appObj->getApplicationsByStatus('pending_admin');
                                 $searchBlob = strtolower($app['serial_number'] . ' ' . $app['title']);
                             ?>
                                 <tr data-search="<?= htmlspecialchars($searchBlob) ?>" data-status="<?= $stage[2] ?>" data-date="<?= htmlspecialchars($app['created_at']) ?>">
-                                    <td><span class="badge-serial"><?= htmlspecialchars($app['serial_number']) ?></span></td>
-                                    <td><div class="app-title-cell"><?= htmlspecialchars($app['title']) ?></div></td>
-                                    <td><div class="date-cell"><span><?= htmlspecialchars(irb_format_arabic_date($app['created_at'])) ?></span><small><i class="fa-regular fa-clock"></i> <?= htmlspecialchars(irb_format_arabic_time($app['created_at'])) ?></small></div></td>
-                                    <td><a href="application_details.php?id=<?= $app['id'] ?>&student_id=<?= $app['student_id'] ?>" class="btn-action"><i class="fa-solid fa-eye"></i> عرض التفاصيل</a></td>
+                                    <td data-label="رقم الملف"><span class="badge-serial"><?= htmlspecialchars($app['serial_number']) ?></span></td>
+                                    <td data-label="عنوان البحث"><div class="app-title-cell"><?= htmlspecialchars($app['title']) ?></div></td>
+                                    <td data-label="تاريخ التقديم"><div class="date-cell"><span><?= htmlspecialchars(irb_format_arabic_date($app['created_at'])) ?></span><small><i class="fa-regular fa-clock"></i> <?= htmlspecialchars(irb_format_arabic_time($app['created_at'])) ?></small></div></td>
+                                    <td data-label="الإجراءات"><a href="application_details.php?id=<?= $app['id'] ?>&student_id=<?= $app['student_id'] ?>" class="btn-action"><i class="fa-solid fa-eye"></i> عرض التفاصيل</a></td>
                                 </tr>
                             <?php endforeach; ?>
                             <tr id="noResultsRow" class="no-results"><td colspan="5"><i class="fa-solid fa-filter-circle-xmark"></i><p style="font-weight:800;font-size:1.05rem;margin:0 0 6px;">لا توجد نتائج مطابقة</p></td></tr>

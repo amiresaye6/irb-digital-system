@@ -161,20 +161,25 @@ body { background: var(--bg-page); font-family: 'Cairo', sans-serif; margin: 0; 
         }
 
         .btn-submit {
-            background: var(--accent-base);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 10px;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: 0.3s;
-        }
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    transition: all var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
 
-        .btn-submit:hover { background: var(--accent-dark); transform: scale(1.02); }
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
+}
 
         .btn-cancel {
             color: var(--text-muted);

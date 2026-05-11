@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['sig_image'])) {
         .help-note { background: rgba(44,62,80,0.04); border-right: 4px solid var(--primary-base); padding: 12px 16px; border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 22px; }
 
         /* Submit btn */
-        .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; border: none; border-radius: var(--radius-md); font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s; }
+        .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; border: none; border-radius: var(--radius-md); font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all var(--transition-smooth); text-decoration: none !important; }
         .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,188,156,0.35); }
 
         @media(max-width: 992px) { .content { margin-right: 0; padding: 24px 14px; } }

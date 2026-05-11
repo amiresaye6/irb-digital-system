@@ -115,7 +115,7 @@ $stmt->close();
                             </div>
                         </div>
 
-                        <a href="../payment/checkout.php?app_id=<?= $app['id'] ?>" class="btn-pay">
+                        <a href="../payment/checkout.php?app_id=<?= $app['id'] ?>" class="btn-pay" style="text-decoration: none; text-align: center; justify-content: center;">
                             <i class="fa-regular fa-credit-card"></i> إتمام الدفع عبر Paymob
                         </a>
                     </div>

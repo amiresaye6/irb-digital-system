@@ -84,9 +84,9 @@ $actionUrl = "process_application.php?id=" . $app['id'];
         .badge-serial { display: inline-block; background: var(--primary-light); color: var(--primary-base); padding: 4px 10px; border-radius: var(--radius-sm); font-family: monospace; font-size: 0.9rem; letter-spacing: 1px; }
 
         .actions-area { display: flex; gap: 15px; align-items: center; margin-top: 20px; }
-        .btn-action { background: var(--accent-base); color: white; padding: 12px 24px; border-radius: var(--radius-md); text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; }
-        .btn-action:hover { background: var(--primary-base); transform: translateY(-2px); color: white; }
-        .btn-back { background: var(--bg-page); color: var(--text-muted); padding: 12px 24px; border-radius: var(--radius-md); text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-light); }
+        .btn-action { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; padding: 12px 24px; border-radius: var(--radius-md); text-decoration: none !important; font-weight: 700; font-size: 0.95rem; transition: all var(--transition-smooth); display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35); }
+        .btn-back { background: var(--bg-page); color: var(--text-muted); padding: 12px 24px; border-radius: var(--radius-md); text-decoration: none !important; font-weight: 700; font-size: 0.95rem; transition: all var(--transition-smooth); display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-light); }
         .btn-back:hover { background: var(--border-light); color: var(--primary-dark); }
 
         @media(max-width: 768px) { .content { margin-right: 0; padding: 20px 15px; } .summary-grid { grid-template-columns: 1fr; } .actions-area { flex-direction: column; width: 100%; } .actions-area .btn-action, .actions-area .btn-back { width: 100%; justify-content: center; } }

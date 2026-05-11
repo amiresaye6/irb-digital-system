@@ -233,28 +233,27 @@ textarea.form-control {
 }
 
 .btn-submit {
-    background: var(--primary-base);
-    color: #fff;
-    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
+    color: white;
     border: none;
+    padding: 12px 24px;
     border-radius: var(--radius-md);
+    cursor: pointer;
     font-family: inherit;
     font-weight: 800;
-    font-size: 1rem;
-    cursor: pointer;
-    width: 100%;
-    transition: var(--transition-smooth);
-    margin-top: 10px;
-    display: flex;
-    justify-content: center;
+    font-size: 0.95rem;
+    transition: all var(--transition-smooth);
+    display: inline-flex;
     align-items: center;
     gap: 8px;
+
+
+
 }
 
 .btn-submit:hover {
-    background: var(--primary-dark);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
 }
 
 .btn-submit.btn-warning {

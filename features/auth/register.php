@@ -246,26 +246,26 @@ unset($_SESSION['old_data']);
             margin-top: 28px;
         }
 
-        .btn-submit {
-            background: var(--accent-base);
+        .btn-irb-auth-main {
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             border: none;
             color: white;
-            padding: 12px 32px;
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 800;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 8px;
             font-family: 'Cairo', sans-serif;
             transition: all var(--transition-smooth);
+            text-decoration: none !important;
         }
 
-        .btn-submit:hover {
-            background: var(--accent-dark);
-            transform: translateY(-1px);
-            box-shadow: var(--shadow-md);
+        .btn-irb-auth-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
         .btn-cancel {
@@ -462,7 +462,7 @@ unset($_SESSION['old_data']);
         </div>
 
         <div class="actions">
-            <button type="submit" class="btn-submit">
+            <button type="submit" class="btn-irb-auth-main">
                 إنشاء الحساب
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/>

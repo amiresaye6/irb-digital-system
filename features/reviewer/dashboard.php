@@ -90,14 +90,15 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
+            gap: 20px;
+            margin-bottom: 35px;
+            width: 100%;
         }
 
         .kpi-card {
             background: var(--bg-surface);
             border-radius: var(--radius-lg);
-            padding: 25px;
+            padding: 25px 20px;
             position: relative;
             box-shadow: var(--shadow-sm);
             border: 1px solid var(--border-light);
@@ -122,7 +123,7 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
         }
 
         .kpi-card:hover {
-            transform: translateY(-8px);
+            transform: translateY(-5px);
             box-shadow: var(--shadow-lg);
             border-color: transparent;
         }
@@ -140,40 +141,31 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
-        .kpi-card.total .kpi-icon { color: var(--primary-base); }
-        .kpi-card.awaiting .kpi-icon { color: #f59e0b; }
-        .kpi-card.pending .kpi-icon { color: var(--warning-base); }
-        .kpi-card.mod .kpi-icon { color: #f39c12; }
-        .kpi-card.completed .kpi-icon { color: var(--success-base); }
-
         .kpi-title {
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             color: var(--text-muted);
-            font-weight: 700;
+            font-weight: 800;
             margin: 0;
             line-height: 1.3;
         }
 
         .kpi-icon {
-            font-size: 2rem;
+            font-size: 1.8rem;
             opacity: 0.8;
-            margin-right: 10px;
         }
 
-        .kpi-card.total .kpi-icon { color: var(--primary-base); }
-        .kpi-card.pending .kpi-icon { color: var(--warning-base); }
-        .kpi-card.mod .kpi-icon { color: #f39c12; }
-        .kpi-card.completed .kpi-icon { color: var(--success-base); }
-
         .kpi-value {
-            font-size: 3.2rem;
+            font-size: 2.2rem;
             font-weight: 800;
             color: var(--text-main);
             margin: 0;
             line-height: 1;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
         }
 
         /* Charts Grid */
@@ -355,7 +347,7 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--accent-base);
+            background: linear-gradient(135deg, var(--primary-base), var(--accent-base));
             color: white;
             padding: 8px 16px;
             border-radius: var(--radius-sm);
@@ -367,13 +359,70 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
         }
 
         .btn-action:hover {
-            background: var(--accent-dark);
             transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(26, 188, 156, 0.3);
+    box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35);
         }
 
         .table-wrap {
             overflow-x: auto;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 992px) {
+            .content {
+                margin-right: 0;
+                padding: 24px 18px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content { padding: 18px 12px; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .page-header-text h2 { font-size: 1.4rem; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+            .kpi-value { font-size: 1.8rem; }
+            .charts-grid { grid-template-columns: 1fr; gap: 20px; }
+            .chart-container { height: 280px; }
+
+            /* Table to Mobile Cards */
+            .data-table thead { display: none; }
+            .data-table, .data-table tbody, .data-table tr, .data-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .data-table tr {
+                background: var(--bg-surface);
+                margin-bottom: 15px;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-sm);
+                border: 1px solid var(--border-light);
+                padding: 10px;
+            }
+            .data-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                border-bottom: 1px solid var(--border-light);
+                text-align: left;
+            }
+            .data-table td:last-child { border-bottom: none; }
+            .data-table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--primary-base);
+                margin-left: 15px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .kpi-card { padding: 18px 14px; }
+            .kpi-value { font-size: 1.6rem; }
+            .chart-container { height: 240px; }
         }
 
     </style>
@@ -519,10 +568,10 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
                                     $timeOnly = date('h:i A', strtotime($app['created_at']));
                                 ?>
                                     <tr>
-                                        <td>
+                                        <td data-label="رقم الملف">
                                             <span class="badge-serial"><?= htmlspecialchars($app['serial_number']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="بيانات البحث">
                                             <div class="app-title"><?= htmlspecialchars($app['title']) ?></div>
                                             <div class="app-investigator <?= $isRedacted ? 'redacted' : '' ?>">
                                                 <?php if ($isRedacted): ?>
@@ -537,7 +586,7 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
                                                 <?php endif; ?>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="تاريخ التقديم">
                                             <div class="date-cell">
                                                 <span class="date-main"><?= htmlspecialchars($dateOnly) ?></span>
                                                 <small class="date-time">
@@ -546,7 +595,7 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
                                                 </small>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="حالة المراجعة">
                                             <?php if($app['decision'] === 'pending'): ?>
                                                 <span class="status-badge pending">
                                                     <i class="fa-solid fa-hourglass-half"></i> قيد المراجعة
@@ -557,7 +606,7 @@ $pendingResearches = $dashboard->getPendingResearches($reviewer_id);
                                                 </span>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="الإجراءات">
                                             <a href="review_form.php?application_id=<?= $app['application_id'] ?>" class="btn-action">
                                                 <i class="fa-regular fa-eye"></i> عرض ومراجعة
                                             </a>

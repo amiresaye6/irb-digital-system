@@ -49,8 +49,8 @@ $roleTranslations = [
         .page-title i { color: var(--accent-base); }
         .page-subtitle { color: var(--text-muted); font-weight: 500; font-size: 0.9rem; margin: 0; line-height: 1.5; }
 
-        .btn-export { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: var(--radius-md); font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; font-family: inherit; font-size: 0.9rem; text-decoration: none; }
-        .btn-export:hover { background: #219653; transform: translateY(-2px); box-shadow: var(--shadow-sm); color: white; }
+        .btn-export { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; border: none; padding: 10px 20px; border-radius: var(--radius-md); font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all var(--transition-smooth); font-family: inherit; font-size: 0.9rem; text-decoration: none; }
+        .btn-export:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35); color: white; }
 
         /* Stats Grid */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px; }

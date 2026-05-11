@@ -81,10 +81,10 @@ $error_msg = $_GET['error'] ?? null;
         .form-hint { font-size:0.8rem; color:var(--text-muted); margin-top:6px; padding:8px 12px; background:var(--primary-light); border-right:3px solid var(--accent-base); border-radius:4px; font-weight:500; }
 
         .action-area { display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap; }
-        .btn-primary { background:var(--accent-base); color:white; border:none; padding:14px 28px; border-radius:var(--radius-md); cursor:pointer; font-family:inherit; font-weight:800; font-size:1rem; transition:all var(--transition-smooth); box-shadow:var(--shadow-md); display:inline-flex; align-items:center; gap:8px; }
-        .btn-primary:hover { background:var(--accent-dark); transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color:white; border:none; padding:14px 28px; border-radius:var(--radius-md); cursor:pointer; font-family:inherit; font-weight:800; font-size:1rem; transition:all var(--transition-smooth); box-shadow:var(--shadow-md); display:inline-flex; align-items:center; gap:8px; text-decoration:none !important; }
+        .btn-primary:hover { transform:translateY(-2px); box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35); }
         .btn-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
-        .btn-secondary { background:var(--primary-light); color:var(--primary-base); border:2px solid var(--primary-base); padding:14px 28px; border-radius:var(--radius-md); font-family:inherit; font-weight:800; font-size:1rem; transition:all var(--transition-smooth); display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+        .btn-secondary { background:var(--primary-light); color:var(--primary-base); border:2px solid var(--primary-base); padding:14px 28px; border-radius:var(--radius-md); font-family:inherit; font-weight:800; font-size:1rem; transition:all var(--transition-smooth); display:inline-flex; align-items:center; gap:8px; text-decoration:none !important; }
         .btn-secondary:hover { background:var(--primary-base); color:white; transform:translateY(-2px); }
 
         .alert-error { background:linear-gradient(135deg,#fdedec 0%,#fef5f4 100%); color:#922b21; padding:14px 20px; border-radius:var(--radius-md); border:1px solid #f5b7b1; display:flex; align-items:center; gap:10px; font-weight:700; margin-bottom:20px; }

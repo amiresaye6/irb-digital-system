@@ -77,10 +77,10 @@ unset($_SESSION['assignment_success'], $_SESSION['assignment_error']);
         .status-awaiting { display: inline-flex; align-items: center; gap: 5px; background: #fef3c7; color: #d97706; border: 1px solid #fde68a; font-size: 0.8rem; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
 
         /* Action buttons */
-        .btn-accept { background: linear-gradient(135deg,#10b981,#059669); color: white; border: none; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-weight: 800; font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
-        .btn-accept:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
-        .btn-refuse { background: #fff; color: #dc2626; border: 1.5px solid #fca5a5; border-radius: 10px; padding: 7px 14px; font-family: inherit; font-weight: 800; font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
-        .btn-refuse:hover { background: #fee2e2; }
+        .btn-accept { background: linear-gradient(135deg, var(--primary-base), var(--accent-base)); color: white; border: none; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-weight: 800; font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-smooth); text-decoration: none !important; }
+        .btn-accept:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26, 188, 156, 0.35); }
+        .btn-refuse { background: #fff; color: #dc2626; border: 1.5px solid #fca5a5; border-radius: 10px; padding: 7px 14px; font-family: inherit; font-weight: 800; font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-smooth); text-decoration: none !important; }
+        .btn-refuse:hover { background: #fee2e2; transform: translateY(-1px); }
         .actions-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
         /* Modal */
@@ -106,7 +106,50 @@ unset($_SESSION['assignment_success'], $_SESSION['assignment_error']);
         .empty-state i { font-size: 3rem; opacity: 0.3; margin-bottom: 16px; display: block; }
         .empty-state h3 { font-weight: 800; font-size: 1.1rem; color: var(--text-main); margin-bottom: 8px; }
 
-        @media (max-width: 992px) { .content { margin-right: 0; padding: 16px 14px; } .toolbar-card { grid-template-columns: 1fr; } }
+        @media (max-width: 992px) { 
+            .content { margin-right: 0; padding: 16px 14px; } 
+            .toolbar-card { grid-template-columns: 1fr; } 
+        }
+
+        @media (max-width: 768px) {
+            .page-title { font-size: 1.4rem; }
+            .page-subtitle { font-size: 0.85rem; }
+            
+            /* Table to Mobile Cards */
+            .data-table thead { display: none; }
+            .data-table, .data-table tbody, .data-table tr, .data-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .data-table tr {
+                background: var(--bg-surface);
+                margin-bottom: 15px;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-sm);
+                border: 1px solid var(--border-light);
+                padding: 10px;
+            }
+            .data-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                border-bottom: 1px solid var(--border-light);
+                text-align: left;
+            }
+            .data-table td:last-child { border-bottom: none; }
+            .data-table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--primary-base);
+                margin-left: 15px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .actions-wrap { flex-direction: column; width: 100%; gap: 10px; }
+            .btn-accept, .btn-refuse { width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
@@ -212,11 +255,11 @@ unset($_SESSION['assignment_success'], $_SESSION['assignment_error']);
                             $searchBlob   = strtolower($asgn['serial_number'] . ' ' . $asgn['title'] . ' ' . ($asgn['department'] ?? '') . ' ' . $assignedDate);
                         ?>
                         <tr data-search="<?= htmlspecialchars($searchBlob) ?>" data-date="<?= htmlspecialchars($asgn['assigned_at']) ?>">
-                            <td>
+                            <td data-label="رقم الملف">
                                 <span class="badge-serial"><?= htmlspecialchars($asgn['serial_number']) ?></span>
                                 <?php if ($idx === 0): ?><div><span class="new-badge"><i class="fa-solid fa-star"></i> جديد</span></div><?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="بيانات البحث">
                                 <div class="app-title"><?= htmlspecialchars($asgn['title']) ?></div>
                                 <div class="app-meta">
                                     <?php if ($isRedacted): ?>
@@ -230,14 +273,14 @@ unset($_SESSION['assignment_success'], $_SESSION['assignment_error']);
                                 </div>
                                 
                             </td>
-                            <td><span class="status-awaiting"><i class="fa-solid fa-clock"></i> بانتظار الرد</span></td>
-                            <td>
+                            <td data-label="الحالة"><span class="status-awaiting"><i class="fa-solid fa-clock"></i> بانتظار الرد</span></td>
+                            <td data-label="تاريخ الإسناد">
                                 <div class="date-cell">
                                     <span class="date-main"><?= htmlspecialchars($assignedDate) ?></span>
                                     <span class="date-time"><i class="fa-regular fa-clock"></i> <?= htmlspecialchars($assignedTime) ?></span>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="الإجراءات">
                                 <div class="actions-wrap">
                                     <button type="button" class="btn-accept" onclick="openAccept(<?= $asgn['review_id'] ?>)">
                                         <i class="fa-solid fa-check"></i> قبول

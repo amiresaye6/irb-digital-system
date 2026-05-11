@@ -15,8 +15,8 @@ class Auth {
         if(!is_array($allowed_roles)) {
             $allowed_roles = [$allowed_roles];
         }
-         if($_SESSION['role'] === 'super_admin') return;
-        if(!in_array($_SESSION['role'], $allowed_roles)) {
+        if(isset($_SESSION['role']) && $_SESSION['role'] === 'super_admin') return;
+        if(!isset($_SESSION['role']) || !in_array($_SESSION['role'], $allowed_roles)) {
             header("Location: /irb-digital-system/unauthorized.php");
             exit();
         }
@@ -41,11 +41,27 @@ class Auth {
     }
 
     public static function user() {
+        if(session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         return [
             'id'        => $_SESSION['user_id']   ?? null,
             'full_name' => $_SESSION['full_name'] ?? null,
             'role'      => $_SESSION['role']       ?? null,
             'email'     => $_SESSION['email']      ?? null,
         ];
+    }
+
+    public static function hasRole($allowed_roles) {
+        if(session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if(!isset($_SESSION['role'])) return false;
+        if($_SESSION['role'] === 'super_admin') return true;
+        
+        if(!is_array($allowed_roles)) {
+            $allowed_roles = [$allowed_roles];
+        }
+        return in_array($_SESSION['role'], $allowed_roles);
     }
 }
